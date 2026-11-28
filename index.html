@@ -115,11 +115,11 @@
       <div class="row-2">
         <div class="field">
           <label for="sbUrl">Supabase Project URL</label>
-          <input id="sbUrl" type="text" placeholder="https://xxxxxxxxxxxx.supabase.co" />
+          <input id="sbUrl" type="text" placeholder="https://mgmhzlmufllxriithtth.supabase.co" />
         </div>
         <div class="field">
-          <label for="sbKey">Supabase Anon Key (pubblica)</label>
-          <input id="sbKey" type="text" placeholder="eyJhbGciOi..." />
+          <label for="sbKey">Supabase Publishable / Anon Key</label>
+          <input id="sbKey" type="text" placeholder="sb_publishable_..." />
         </div>
       </div>
       <div class="actions">
@@ -128,7 +128,7 @@
       </div>
       <div id="statusBox" class="status-msg"></div>
       <p class="notice">
-        Sicurezza: non inserire mai la chiave <code>service_role</code> né password o credenziali sensibili nel codice o nel browser. L'accesso ai dati su <code>Pratiche</code> richiede un utente autenticato tramite Supabase Auth.
+        Sicurezza: non inserire mai la chiave segreta / <code>service_role</code> né password o credenziali sensibili nel codice o nel browser. L'accesso ai dati su <code>Pratiche</code> richiede un utente autenticato tramite Supabase Auth.
       </p>
     </div>
 
@@ -209,9 +209,9 @@
   </div>
 
   <script>
-    const CONFIG_STORAGE_KEY = 'studioflow_supabase_cfg_v1';
-    const DEFAULT_URL = '';
-    const DEFAULT_KEY = '';
+    const CONFIG_STORAGE_KEY = 'studioflow_supabase_cfg_v2';
+    const DEFAULT_URL = 'https://mgmhzlmufllxriithtth.supabase.co';
+    const DEFAULT_KEY = 'sb_publishable_jXQVt0X8Av8E6qe_9xBxfQ_Jw1qwm1O';
 
     let supabaseClient = null;
     let currentUser = null;
@@ -259,7 +259,7 @@
       const key = el('sbKey').value.trim();
       if (!url || !key || !window.supabase) {
         supabaseClient = null;
-        showStatus('Inserisci Supabase Project URL e Anon Key per collegare il database.', 'info');
+        showStatus('Inserisci Supabase Project URL e Publishable/Anon Key per collegare il database.', 'info');
         return false;
       }
       supabaseClient = window.supabase.createClient(url, key);
@@ -276,6 +276,8 @@
       updateAuthUI(session?.user || null);
       if (session?.user) {
         await fetchPratiche();
+      } else {
+        showStatus('Connessione Supabase pronta. Effettua l\'accesso con la tua email per leggere e salvare le pratiche.', 'info');
       }
       return true;
     }
@@ -467,7 +469,7 @@
       if (cfg.url && cfg.key) {
         await initSupabase();
       } else {
-        showStatus('Inserisci Project URL e Anon Key di Supabase per iniziare.', 'info');
+        showStatus('Inserisci Project URL e Publishable/Anon Key di Supabase per iniziare.', 'info');
       }
     });
   </script>
