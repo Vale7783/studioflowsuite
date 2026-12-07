@@ -29,7 +29,15 @@
     .accent-badge {
       background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
     }
-    @media print { .no-print { display: none !important; } }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .print-sheet {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 16px !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -38,8 +46,8 @@
   <script type="text/babel">
     const { useState, useEffect, useMemo } = React;
 
-    const DEFAULT_SUPABASE_URL = "https://tuo-progetto.supabase.co";
-    const DEFAULT_SUPABASE_ANON_KEY = "tua-anon-key-pubblica";
+    const DEFAULT_SUPABASE_URL = "https://mgmhzlmufllxriithtth.supabase.co";
+    const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_jXQVt0X8Av8E6qe_9xBxfQ_Jw1qwm1O";
 
     const ENTI_FAPI = [
       { id: "FAPI (Cod. A9)", label: "FAPI (Cod. A9)" },
@@ -136,6 +144,33 @@
       }
     ];
 
+    const REGISTRO_TRATTAMENTI_GDPR = [
+      {
+        ambito: "CAF FAPI — Dichiarazioni Fiscali (730, Redditi, ISEE, IMU)",
+        categorieDati: "Dati anagrafici, reddituali, patrimoniali, nucleo familiare, spese sanitarie (Art. 9 GDPR)",
+        baseGiuridica: "Esecuzione mandato/contratto + Obbligo di legge fiscale (Art. 6.1.b-c e Art. 9.2.b-g GDPR)",
+        conservazione: "10 anni dalla trasmissione telematica (termini accertamento tributario)"
+      },
+      {
+        ambito: "FAPI / ENAC — Patronato, Pensioni, Invalidità & Prestazioni Sociali",
+        categorieDati: "Dati anagrafici, posizione contributiva INPS, certificazioni sanitarie/invalidità (Art. 9 GDPR)",
+        baseGiuridica: "Mandato di patrocinio e tutela previdenziale (Art. 6.1.b e Art. 9.2.b GDPR)",
+        conservazione: "10 anni dalla definizione della prestazione previdenziale"
+      },
+      {
+        ambito: "Conalpe — Vertenze Sindacali, Lavoro & Conciliazioni",
+        categorieDati: "Dati anagrafici, contratti di lavoro, buste paga, appartenenza sindacale (Art. 9 GDPR)",
+        baseGiuridica: "Consenso esplicito / mandato sindacale (Art. 9.2.a-d GDPR)",
+        conservazione: "10 anni dalla chiusura della vertenza o cessazione mandato"
+      },
+      {
+        ambito: "Civis Hub / Centroservizi Italia — Contabilità, Imprese & Multiservizi",
+        categorieDati: "Dati societari, contabili, fatturazione elettronica, visure, pratiche amministrative",
+        baseGiuridica: "Esecuzione incarico professionale e obblighi civilistici/fiscali (Art. 2220 c.c.)",
+        conservazione: "10 anni dalla chiusura dell'esercizio o cessazione incarico"
+      }
+    ];
+
     function App() {
       const [activeTab, setActiveTab] = useState("coda");
       const [enteSelezionato, setEnteSelezionato] = useState("FAPI (Cod. A9)");
@@ -148,16 +183,19 @@
       const [listini, setListini] = useState(() => JSON.parse(localStorage.getItem("fapi_a9_v3_listini")) || LISTINI_INIZIALI);
       const [scritture, setScritture] = useState(() => JSON.parse(localStorage.getItem("fapi_a9_v3_scritture")) || []);
       const [tickets, setTickets] = useState(() => JSON.parse(localStorage.getItem("fapi_a9_v3_tickets")) || []);
-      const [config, setConfig] = useState(() => JSON.parse(localStorage.getItem("fapi_a9_v3_config")) || {
-        supabaseUrl: DEFAULT_SUPABASE_URL,
-        supabaseKey: DEFAULT_SUPABASE_ANON_KEY,
-        tenantId: "fapi_nazionale_a9",
-        recapitoToscana: "3715132220",
-        notaRecapito: "Solo msg prima di chiamare • Non rispondo a telefonate se prima non ho il messaggio.",
-        operatore: "Operatore Autorizzato SPID / CAF",
-        rete: "Rete FAPI Nazionale (12 Sedi)",
-        modalitaAccesso: "SPID Personale + Cambio Utenza CAF / Ente Abilitato",
-        noteSessioneOggi: []
+      const [config, setConfig] = useState(() => {
+        const saved = JSON.parse(localStorage.getItem("fapi_a9_v3_config"));
+        return {
+          supabaseUrl: saved?.supabaseUrl && !saved.supabaseUrl.includes("tuo-progetto") ? saved.supabaseUrl : DEFAULT_SUPABASE_URL,
+          supabaseKey: saved?.supabaseKey && !saved.supabaseKey.includes("tua-anon-key") ? saved.supabaseKey : DEFAULT_SUPABASE_ANON_KEY,
+          tenantId: saved?.tenantId || "fapi_nazionale_a9",
+          recapitoToscana: saved?.recapitoToscana || "3715132220",
+          notaRecapito: saved?.notaRecapito || "Solo msg prima di chiamare • Non rispondo a telefonate se prima non ho il messaggio.",
+          operatore: saved?.operatore || "Operatore Autorizzato SPID / CAF",
+          rete: saved?.rete || "Rete FAPI Nazionale (12 Sedi)",
+          modalitaAccesso: saved?.modalitaAccesso || "SPID Personale + Cambio Utenza CAF / Ente Abilitato",
+          noteSessioneOggi: Array.isArray(saved?.noteSessioneOggi) ? saved.noteSessioneOggi : []
+        };
       });
 
       const [logAccessiSpid, setLogAccessiSpid] = useState(() => JSON.parse(localStorage.getItem("fapi_a9_v3_log_spid")) || []);
@@ -171,20 +209,47 @@
       const [nuovaNotaOggi, setNuovaNotaOggi] = useState("");
 
       const [nuovaPratica, setNuovaPratica] = useState({
-        cliente: "", cf: "", telefono: "", ente: "FAPI (Cod. A9)", sede: "Firenze (Toscana • 3000)",
+        cliente: "", cf: "", telefono: "", email: "", ente: "FAPI (Cod. A9)", sede: "Firenze (Toscana • 3000)",
         servizio: "Domanda Pensione Vecchiaia + Delega A9 FAPI", cat: "VO", sind: "A9",
-        stato: "In lavorazione", dichRespOk: true, delegaA9Ok: true,
-        otp: "", importo: 0.00, incassato: 0.00
+        stato: "In lavorazione", gdprOk: false, dichRespOk: false, delegaA9Ok: true,
+        modalitaFirma: "Presenza", otp: "", otpVerificatoAt: "", importo: 0.00, incassato: 0.00
       });
 
       const [nuovaScrittura, setNuovaScrittura] = useState({
         data: "2026-12-07", ente: "Civis Hub", tipo: "Entrata", descrizione: "", importo: 0
       });
 
+      // Stato per Modulo Unico GDPR + Dichiarazione di Responsabilità + OTP a distanza
+      const [selectedPraticaIdModulo, setSelectedPraticaIdModulo] = useState("");
+      const [moduloForm, setModuloForm] = useState({
+        cliente: "",
+        cf: "",
+        documentoIdentita: "",
+        telefono: "",
+        email: "",
+        ente: "FAPI (Cod. A9)",
+        sede: "Firenze (Toscana • 3000)",
+        servizio: "",
+        modalitaFirma: "Presenza",
+        canaleOtp: "SMS / WhatsApp",
+        otpGenerato: "",
+        otpInseritoCliente: "",
+        gdprAccettato: true,
+        responsabilitaAccettata: true,
+        noteDichiarazione: ""
+      });
+
+      // Stato nuovo Ticket CED / Data Breach
+      const [nuovoTicket, setNuovoTicket] = useState({
+        categoria: "GDPR / Privacy",
+        oggetto: "",
+        priorita: "Normale"
+      });
+
       const [toast, setToast] = useState(null);
       const notify = (msg) => {
         setToast(msg);
-        setTimeout(() => setToast(null), 3200);
+        setTimeout(() => setToast(null), 3500);
       };
 
       const supabaseClient = useMemo(() => {
@@ -240,6 +305,114 @@
             tickets: nextTickets,
             updated_at: new Date().toISOString()
           });
+        }
+      };
+
+      const caricaPraticaNelModulo = (praticaObj) => {
+        if (!praticaObj) return;
+        setSelectedPraticaIdModulo(praticaObj.id);
+        setModuloForm({
+          cliente: praticaObj.cliente || "",
+          cf: praticaObj.cf || "",
+          documentoIdentita: praticaObj.documentoIdentita || "",
+          telefono: praticaObj.telefono || "",
+          email: praticaObj.email || "",
+          ente: praticaObj.ente || enteSelezionato,
+          sede: praticaObj.sede || sedeSelezionata,
+          servizio: praticaObj.servizio || "",
+          modalitaFirma: praticaObj.modalitaFirma || "Presenza",
+          canaleOtp: "SMS / WhatsApp",
+          otpGenerato: praticaObj.otp && praticaObj.otp !== "—" ? praticaObj.otp : "",
+          otpInseritoCliente: "",
+          gdprAccettato: Boolean(praticaObj.gdprOk) || true,
+          responsabilitaAccettata: Boolean(praticaObj.dichRespOk) || true,
+          noteDichiarazione: praticaObj.noteDichiarazione || ""
+        });
+      };
+
+      const generaOtpModulo = () => {
+        const codice = String(Math.floor(100000 + Math.random() * 900000));
+        setModuloForm(prev => ({
+          ...prev,
+          modalitaFirma: "Distanza OTP",
+          otpGenerato: codice,
+          otpInseritoCliente: ""
+        }));
+        notify(`Codice OTP ${codice} generato per firma a distanza`);
+      };
+
+      const confermaEValidaModulo = () => {
+        if (!moduloForm.cliente.trim()) {
+          return notify("Inserisci il nominativo del cliente prima di confermare il modulo");
+        }
+        if (!moduloForm.gdprAccettato || !moduloForm.responsabilitaAccettata) {
+          return notify("Entrambe le spunte (GDPR e Assunzione di Responsabilità) sono obbligatorie");
+        }
+
+        const isOtp = moduloForm.modalitaFirma === "Distanza OTP";
+        if (isOtp) {
+          if (!moduloForm.otpGenerato) {
+            return notify("Genera prima il codice OTP a 6 cifre");
+          }
+          if (moduloForm.otpInseritoCliente.trim() !== moduloForm.otpGenerato) {
+            return notify("Il codice OTP inserito non corrisponde a quello generato");
+          }
+        }
+
+        const timestamp = new Date().toLocaleString("it-IT", { dateStyle: "short", timeStyle: "medium" });
+        const codiceFinale = isOtp ? moduloForm.otpGenerato : "FIRMA-AUTOGRAFA";
+
+        if (selectedPraticaIdModulo) {
+          const next = pratiche.map(p =>
+            p.id === selectedPraticaIdModulo
+              ? {
+                  ...p,
+                  cliente: moduloForm.cliente,
+                  cf: moduloForm.cf,
+                  telefono: moduloForm.telefono,
+                  documentoIdentita: moduloForm.documentoIdentita,
+                  gdprOk: true,
+                  dichRespOk: true,
+                  modalitaFirma: moduloForm.modalitaFirma,
+                  otp: codiceFinale,
+                  otpVerificatoAt: timestamp,
+                  noteDichiarazione: moduloForm.noteDichiarazione
+                }
+              : p
+          );
+          setPratiche(next);
+          persistState(next);
+          notify(`GDPR + Dichiarazione Responsabilità registrati su ${selectedPraticaIdModulo} (${timestamp})`);
+        } else {
+          const nuovaId = `PR-2026-${String(pratiche.length + 1).padStart(3, "0")}`;
+          const created = {
+            id: nuovaId,
+            cliente: moduloForm.cliente.trim(),
+            cf: moduloForm.cf.trim().toUpperCase(),
+            documentoIdentita: moduloForm.documentoIdentita.trim(),
+            telefono: moduloForm.telefono.trim(),
+            email: moduloForm.email.trim(),
+            ente: moduloForm.ente,
+            sede: moduloForm.sede,
+            servizio: moduloForm.servizio.trim() || "Mandato & Consenso GDPR / Dichiarazione Responsabilità",
+            cat: "GEN",
+            sind: "A9",
+            stato: "In lavorazione",
+            gdprOk: true,
+            dichRespOk: true,
+            delegaA9Ok: true,
+            modalitaFirma: moduloForm.modalitaFirma,
+            otp: codiceFinale,
+            otpVerificatoAt: timestamp,
+            noteDichiarazione: moduloForm.noteDichiarazione,
+            importo: 0,
+            incassato: 0
+          };
+          const next = [created, ...pratiche];
+          setPratiche(next);
+          setSelectedPraticaIdModulo(nuovaId);
+          persistState(next);
+          notify(`Nuova pratica ${nuovaId} creata con GDPR + Responsabilità firmati!`);
         }
       };
 
@@ -324,12 +497,28 @@
         notify(`Pratica ${id} saldata`);
       };
 
-      const assegnaOtpPratica = (id) => {
-        const nuovoOtp = String(Math.floor(100000 + Math.random() * 900000));
-        const next = pratiche.map(p => p.id === id ? { ...p, otp: nuovoOtp, dichRespOk: true } : p);
-        setPratiche(next);
-        persistState(next);
-        notify(`OTP ${nuovoOtp} assegnato a ${id}`);
+      const apriModuloPerPratica = (praticaObj) => {
+        caricaPraticaNelModulo(praticaObj);
+        setActiveTab("deleghe");
+      };
+
+      const aggiungiTicketCed = (e) => {
+        e.preventDefault();
+        if (!nuovoTicket.oggetto.trim()) return;
+        const created = {
+          id: `TK-${String(tickets.length + 1).padStart(3, "0")}`,
+          data: new Date().toLocaleDateString("it-IT"),
+          sede: sedeSelezionata,
+          categoria: nuovoTicket.categoria,
+          oggetto: nuovoTicket.oggetto.trim(),
+          priorita: nuovoTicket.priorita,
+          stato: "Aperto"
+        };
+        const next = [created, ...tickets];
+        setTickets(next);
+        persistState(pratiche, listini, scritture, next);
+        setNuovoTicket({ categoria: "GDPR / Privacy", oggetto: "", priorita: "Normale" });
+        notify(`Segnalazione ${created.id} registrata`);
       };
 
       const registraAccessoSpid = (e) => {
@@ -361,13 +550,13 @@
 
       const tabs = [
         { id: "coda", icon: "📥", label: "Coda & Cassa", count: pratiche.length },
+        { id: "deleghe", icon: "✍️", label: "GDPR, Responsabilità & OTP", count: pratiche.filter(p => p.gdprOk && p.dichRespOk).length },
+        { id: "ced", icon: "🛡️", label: "CED, ITSM & GDPR", count: tickets.length },
         { id: "listini", icon: "💰", label: "Listini & Tariffe", count: listini.length },
         { id: "nazionali", icon: "🏛️", label: "Pratiche Nazionali", count: null },
         { id: "contabilita", icon: "📒", label: "Contabilità & Bilancio", count: null },
-        { id: "deleghe", icon: "✍️", label: "Deleghe A9 & OTP", count: null },
         { id: "prevido", icon: "📊", label: "Prevido Pro", count: null },
         { id: "inps", icon: "🗂️", label: "Banche Dati INPS", count: null },
-        { id: "ced", icon: "🛡️", label: "CED, ITSM & GDPR", count: null },
         { id: "spid", icon: "🪪", label: "SPID, FAPI & Chiavi", count: null },
         { id: "portali_spid_plus", icon: "🌐", label: "Portali Enti & Log SPID", count: PORTALI_ENTI_RAPIDI.length }
       ];
@@ -378,12 +567,12 @@
       return (
         <div className="min-h-screen p-3 md:p-5 max-w-[1460px] mx-auto space-y-4">
           {toast && (
-            <div className="fixed bottom-4 right-4 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl border border-indigo-400/50">
+            <div className="fixed bottom-4 right-4 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl border border-indigo-400/50 no-print">
               {toast}
             </div>
           )}
 
-          <header className="hero-gradient text-white rounded-3xl p-5 md:p-6 shadow-xl space-y-4 border border-indigo-400/20">
+          <header className="hero-gradient text-white rounded-3xl p-5 md:p-6 shadow-xl space-y-4 border border-indigo-400/20 no-print">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
               <div className="flex items-start gap-3.5">
                 <div className="w-12 h-12 rounded-2xl accent-badge text-white font-extrabold flex items-center justify-center text-base shrink-0 shadow-lg ring-2 ring-white/20">
@@ -395,7 +584,7 @@
                       StudioFlow Suite Modulare ULTRA
                     </h1>
                     <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
-                      Dati Puliti • Zero Dati Fittizi
+                      GDPR + Responsabilità OTP Attivi
                     </span>
                   </div>
                   <p className="text-xs font-semibold text-indigo-200 mt-1">
@@ -407,22 +596,10 @@
                   <p className="text-xs font-medium text-indigo-100/90 mt-1">
                     Postazione Operatore • {config.operatore}
                   </p>
-                  <p className="text-[11px] text-slate-300 mt-0.5">
-                    FAPI Nazionale • Listini & Tariffe • CAF • Patronato • Contabilità Tutte Forme Giuridiche • Lavoro & Vertenze • Riconciliazioni • CED/ITSM & GDPR
-                  </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-end gap-2.5 no-print">
-                <div className="bg-white/10 border border-white/15 rounded-xl px-3 py-1.5 text-center backdrop-blur">
-                  <div className="text-[10px] font-bold uppercase text-indigo-200">🧩 Moduli (12/9)</div>
-                  <div className="text-xs font-extrabold text-white">9 Attivi / 12 Rete</div>
-                </div>
-                <div className="bg-white/10 border border-white/15 rounded-xl px-3 py-1.5 text-center backdrop-blur">
-                  <div className="text-[10px] font-bold uppercase text-indigo-200">🇮🇹 Sedi FAPI (12)</div>
-                  <div className="text-xs font-extrabold text-white">{sedeBreve}</div>
-                </div>
-
+              <div className="flex flex-wrap items-end gap-2.5">
                 <div className="flex flex-col">
                   <label className="text-[10px] font-bold uppercase text-indigo-200 mb-0.5">Ente:</label>
                   <select
@@ -452,10 +629,10 @@
                   + Pratica Rapida
                 </button>
                 <button
-                  onClick={azzeraTuttiDatiFittizi}
-                  className="bg-rose-500/90 hover:bg-rose-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-md transition"
+                  onClick={() => setActiveTab("deleghe")}
+                  className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-md transition"
                 >
-                  ↺ Azzera Dati
+                  ✍️ Modulo GDPR & OTP
                 </button>
                 <button
                   onClick={esportaBackupNazionale}
@@ -466,16 +643,7 @@
               </div>
             </div>
 
-            <div className="bg-emerald-400/15 border border-emerald-300/30 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-extrabold text-emerald-200">
-                ⚡ AUTOMAZIONE FAPI ATTIVA
-              </div>
-              <div className="text-xs text-emerald-100 font-medium">
-                Motore Nazionale FAPI pronto: sincronizzazione sedi, listini, contabilità e OTP attivi.
-              </div>
-            </div>
-
-            <nav className="flex flex-wrap gap-2 pt-1 no-print">
+            <nav className="flex flex-wrap gap-2 pt-1">
               {tabs.map(t => (
                 <button
                   key={t.id}
@@ -500,99 +668,7 @@
             </nav>
           </header>
 
-          <section className="panel-card rounded-2xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-extrabold text-slate-900">
-                Sede Toscana ({sedeSelezionata}): <span className="font-semibold text-slate-700">Recapito telefonico {config.recapitoToscana} — {config.notaRecapito.split("•")[1]?.trim() || "Non rispondo a telefonate se prima non ho il messaggio."}</span>
-              </h2>
-              <p className="text-xs text-emerald-700 font-semibold mt-0.5">
-                Motore Nazionale FAPI: sincronizzazione sedi, listini, contabilità e OTP attiva
-              </p>
-            </div>
-            <div className="text-xs font-bold text-slate-500">
-              Ente attivo: <span className="text-indigo-700">{enteSelezionato}</span>
-            </div>
-          </section>
-
-          <section className="panel-card rounded-2xl p-4 space-y-3 no-print border-l-4 border-l-indigo-600">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-              <div>
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
-                  Accesso Rapido Portali Enti & Gestionali • Operatore SPID / Cambio Utenza CAF
-                </h3>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  Apri i portali istituzionali in un clic (autenticazione tramite SPID personale e cambio utenza ente/CAF abilitato).
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveTab("portali_spid_plus")}
-                className="text-xs font-bold text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-xl border border-indigo-200 self-start lg:self-auto"
-              >
-                Apri Registro Accessi & Note ({logAccessiSpid.length}) →
-              </button>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {PORTALI_ENTI_RAPIDI.map(portale => (
-                <a
-                  key={portale.id}
-                  href={portale.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={portale.nota}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 hover:bg-indigo-50 text-slate-800 hover:text-indigo-800 border border-slate-200 hover:border-indigo-300 transition"
-                >
-                  <span>🔗</span>
-                  <span>{portale.nome.split("—")[0].trim()}</span>
-                </a>
-              ))}
-            </div>
-          </section>
-
-          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 no-print">
-            {POLI_INIZIALI.map(polo => {
-              const isSelected = enteSelezionato.includes(polo.nome) || enteSelezionato === polo.id;
-              const countReale = pratiche.filter(pr =>
-                pr.sede === sedeSelezionata &&
-                (pr.ente === polo.id || (polo.id === "FAPI" && pr.ente === "FAPI (Cod. A9)"))
-              ).length;
-              return (
-                <div
-                  key={polo.id}
-                  onClick={() => setEnteSelezionato(polo.id === "FAPI" ? "FAPI (Cod. A9)" : polo.id)}
-                  className={`panel-card rounded-2xl p-4 cursor-pointer transition border-2 ${
-                    isSelected ? "border-indigo-600 bg-indigo-50/30" : "border-slate-200/80 hover:border-indigo-300"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="text-sm font-extrabold text-slate-900">{polo.nome}</h3>
-                      <p className="text-xs text-slate-500 mt-0.5">{polo.sottotitolo}</p>
-                    </div>
-                    <span className="text-lg font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-xl">{countReale}</span>
-                  </div>
-                  <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold">
-                    <button
-                      type="button"
-                      onClick={(e) => { e.stopPropagation(); setActiveTab("spid"); }}
-                      className="text-indigo-700 hover:underline"
-                    >
-                      {polo.chiaveLabel}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => { e.stopPropagation(); setActiveTab("spid"); }}
-                      className="text-slate-600 hover:underline"
-                    >
-                      {polo.secondLabel}
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </section>
-
-          <section className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <section className="grid grid-cols-1 md:grid-cols-3 gap-3.5 no-print">
             <div className="panel-card rounded-2xl p-4 flex items-center justify-between">
               <div>
                 <div className="text-xs font-bold text-slate-500 uppercase">Pratiche Visibili</div>
@@ -623,20 +699,25 @@
               {showNuovaPraticaForm && (
                 <form onSubmit={aggiungiNuovaPratica} className="bg-slate-50 border border-indigo-200 rounded-2xl p-4 space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-extrabold text-slate-900">Inserimento Nuova Pratica Reale / Delega A9</h3>
+                    <h3 className="text-sm font-extrabold text-slate-900">Inserimento Nuova Pratica Reale</h3>
                     <button type="button" onClick={() => setShowNuovaPraticaForm(false)} className="text-xs font-bold text-slate-500">Chiudi ✕</button>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                     <input type="text" placeholder="Cognome e Nome Cliente *" value={nuovaPratica.cliente} onChange={e => setNuovaPratica({...nuovaPratica, cliente: e.target.value})} className="border rounded-xl px-3 py-2 text-xs bg-white" required />
                     <input type="text" placeholder="Codice Fiscale" value={nuovaPratica.cf} onChange={e => setNuovaPratica({...nuovaPratica, cf: e.target.value.toUpperCase()})} className="border rounded-xl px-3 py-2 text-xs bg-white font-mono" />
-                    <input type="text" placeholder="Telefono" value={nuovaPratica.telefono} onChange={e => setNuovaPratica({...nuovaPratica, telefono: e.target.value})} className="border rounded-xl px-3 py-2 text-xs bg-white" />
+                    <input type="text" placeholder="Telefono (per invio OTP)" value={nuovaPratica.telefono} onChange={e => setNuovaPratica({...nuovaPratica, telefono: e.target.value})} className="border rounded-xl px-3 py-2 text-xs bg-white" />
                     <input type="text" placeholder="Servizio" value={nuovaPratica.servizio} onChange={e => setNuovaPratica({...nuovaPratica, servizio: e.target.value})} className="border rounded-xl px-3 py-2 text-xs bg-white" />
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-5 gap-3 items-center">
-                    <input type="text" placeholder="Cat. (es. VO)" value={nuovaPratica.cat} onChange={e => setNuovaPratica({...nuovaPratica, cat: e.target.value.toUpperCase()})} className="border rounded-xl px-3 py-2 text-xs bg-white" />
-                    <input type="text" placeholder="Sind. (es. A9)" value={nuovaPratica.sind} onChange={e => setNuovaPratica({...nuovaPratica, sind: e.target.value.toUpperCase()})} className="border rounded-xl px-3 py-2 text-xs bg-white" />
+                    <select value={nuovaPratica.ente} onChange={e => setNuovaPratica({...nuovaPratica, ente: e.target.value})} className="border rounded-xl px-3 py-2 text-xs bg-white font-semibold">
+                      {ENTI_FAPI.map(en => <option key={en.id} value={en.id}>{en.label}</option>)}
+                    </select>
+                    <select value={nuovaPratica.modalitaFirma} onChange={e => setNuovaPratica({...nuovaPratica, modalitaFirma: e.target.value})} className="border rounded-xl px-3 py-2 text-xs bg-white font-semibold">
+                      <option value="Presenza">Firma in Presenza</option>
+                      <option value="Distanza OTP">Firma a Distanza OTP</option>
+                    </select>
                     <input type="number" step="0.01" placeholder="Importo reale €" value={nuovaPratica.importo} onChange={e => setNuovaPratica({...nuovaPratica, importo: Number(e.target.value)})} className="border rounded-xl px-3 py-2 text-xs bg-white" />
-                    <input type="text" placeholder="OTP reale (opz.)" value={nuovaPratica.otp} onChange={e => setNuovaPratica({...nuovaPratica, otp: e.target.value})} className="border rounded-xl px-3 py-2 text-xs bg-white font-mono" />
+                    <input type="text" placeholder="OTP (opz.)" value={nuovaPratica.otp} onChange={e => setNuovaPratica({...nuovaPratica, otp: e.target.value})} className="border rounded-xl px-3 py-2 text-xs bg-white font-mono" />
                     <button type="submit" className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl">
                       Salva in Coda
                     </button>
@@ -664,13 +745,6 @@
                   </select>
                   <button
                     type="button"
-                    onClick={() => setActiveTab("listini")}
-                    className="border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-xl"
-                  >
-                    💰 Listini & Tariffe
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => setShowNuovaPraticaForm(true)}
                     className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl"
                   >
@@ -682,7 +756,7 @@
               {praticheVisibili.length === 0 ? (
                 <div className="border border-dashed border-slate-300 rounded-2xl p-8 text-center space-y-2 bg-slate-50/60">
                   <div className="text-sm font-extrabold text-slate-800">Nessuna pratica caricata per {sedeSelezionata}</div>
-                  <p className="text-xs text-slate-500">I dati fittizi sono stati azzerati. Usa "+ Nuova Pratica" per inserire le tue pratiche reali.</p>
+                  <p className="text-xs text-slate-500">Inserisci una pratica reale oppure compila direttamente il Modulo Unico GDPR & Responsabilità.</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -690,10 +764,10 @@
                     <thead>
                       <tr className="border-b border-slate-200 text-[11px] uppercase text-slate-500 bg-slate-50/90">
                         <th className="py-3 px-3">Pratica / Cliente</th>
-                        <th className="py-3 px-3">Ente & Sede INPS</th>
+                        <th className="py-3 px-3">Ente & Sede</th>
                         <th className="py-3 px-3">Servizio / Stato</th>
-                        <th className="py-3 px-3">Dich. Resp. & Delega A9</th>
-                        <th className="py-3 px-3">Firma OTP & Cassa</th>
+                        <th className="py-3 px-3">GDPR & Assunzione Resp.</th>
+                        <th className="py-3 px-3">Firma / OTP & Cassa</th>
                         <th className="py-3 px-3 text-right">Azioni</th>
                       </tr>
                     </thead>
@@ -709,25 +783,28 @@
                             </td>
                             <td className="py-3.5 px-3">
                               <div className="font-extrabold text-indigo-700">{p.ente}</div>
-                              <div className="text-slate-600 mt-0.5">Sede {p.sede}</div>
+                              <div className="text-slate-600 mt-0.5">{p.sede}</div>
                             </td>
                             <td className="py-3.5 px-3">
                               <div className="font-bold text-slate-900">{p.servizio}</div>
-                              <div className="text-[11px] font-mono text-slate-500 mt-0.5">Cat: {p.cat} | Sind: {p.sind}</div>
                               <span className="inline-block mt-1.5 bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold px-2 py-0.5 rounded-md">
                                 {p.stato}
                               </span>
                             </td>
                             <td className="py-3.5 px-3 space-y-1">
-                              <div className={`font-bold ${p.dichRespOk ? "text-emerald-700" : "text-slate-500"}`}>
-                                {p.dichRespOk ? "✓ Dich. Resp. OK" : "• Dich. Resp. Da Verificare"}
+                              <div className={`font-bold ${p.gdprOk ? "text-emerald-700" : "text-rose-600"}`}>
+                                {p.gdprOk ? "✓ Consenso GDPR Firmato" : "⚠ GDPR Da Firmare"}
                               </div>
-                              <div className={`font-bold ${p.delegaA9Ok ? "text-emerald-700" : "text-amber-700"}`}>
-                                {p.delegaA9Ok ? "✓ Delega A9 FAPI OK" : "• Delega A9 Da Completare"}
+                              <div className={`font-bold ${p.dichRespOk ? "text-emerald-700" : "text-rose-600"}`}>
+                                {p.dichRespOk ? "✓ Dich. Responsabilità OK" : "⚠ Dich. Resp. Mancante"}
                               </div>
+                              {p.otpVerificatoAt && (
+                                <div className="text-[10px] text-slate-500">Registrato: {p.otpVerificatoAt}</div>
+                              )}
                             </td>
                             <td className="py-3.5 px-3">
-                              <div className="font-mono font-extrabold text-slate-900">🔐 OTP {p.otp}</div>
+                              <div className="font-mono font-extrabold text-slate-900">🔐 {p.otp}</div>
+                              <div className="text-[10px] text-slate-500">{p.modalitaFirma || "Presenza"}</div>
                               <div className={`font-bold mt-1 ${residuo > 0 ? "text-amber-700" : "text-emerald-700"}`}>
                                 {residuo > 0 ? `€ ${residuo.toFixed(2)} — Da incassare` : `€ ${Number(p.incassato).toFixed(2)} — Saldato`}
                               </div>
@@ -736,17 +813,10 @@
                               <div className="flex flex-wrap justify-end gap-1.5">
                                 <button
                                   type="button"
-                                  onClick={() => assegnaOtpPratica(p.id)}
-                                  className="bg-slate-900 hover:bg-slate-800 text-white font-bold px-2.5 py-1.5 rounded-lg"
+                                  onClick={() => apriModuloPerPratica(p)}
+                                  className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-2.5 py-1.5 rounded-lg"
                                 >
-                                  ✍️ Dich. & OTP
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setActiveTab("deleghe")}
-                                  className="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold px-2.5 py-1.5 rounded-lg"
-                                >
-                                  📄 Delega A9
+                                  ✍️ GDPR & Resp. / OTP
                                 </button>
                               </div>
                               {residuo > 0 && (
@@ -768,6 +838,355 @@
                   </table>
                 </div>
               )}
+            </section>
+          )}
+
+          {activeTab === "deleghe" && (
+            <section className="space-y-4">
+              <div className="panel-card rounded-2xl p-5 space-y-4 no-print border-l-4 border-l-emerald-600">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-base font-extrabold text-slate-900">
+                      Modulo Unico: Informativa GDPR + Dichiarazione Totale di Responsabilità (Presenza o OTP)
+                    </h2>
+                    <p className="text-xs text-slate-600">
+                      Seleziona una pratica esistente oppure inserisci i dati del cliente per raccogliere consenso privacy e manleva di responsabilità con firma autografa o OTP a distanza.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl shrink-0"
+                  >
+                    🖨️ Stampa / Salva PDF Modulo
+                  </button>
+                </div>
+
+                <div className="grid md:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-2xl border text-xs">
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">Collega a Pratica Esistente:</label>
+                    <select
+                      value={selectedPraticaIdModulo}
+                      onChange={e => {
+                        const id = e.target.value;
+                        setSelectedPraticaIdModulo(id);
+                        const found = pratiche.find(p => p.id === id);
+                        if (found) caricaPraticaNelModulo(found);
+                      }}
+                      className="w-full border rounded-xl px-3 py-2 bg-white font-semibold"
+                    >
+                      <option value="">— Nuovo Cliente / Nuova Pratica —</option>
+                      {pratiche.map(p => (
+                        <option key={p.id} value={p.id}>{p.id} • {p.cliente} ({p.ente})</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">Modalità di Sottoscrizione:</label>
+                    <select
+                      value={moduloForm.modalitaFirma}
+                      onChange={e => setModuloForm({ ...moduloForm, modalitaFirma: e.target.value })}
+                      className="w-full border rounded-xl px-3 py-2 bg-white font-bold text-indigo-800"
+                    >
+                      <option value="Presenza">Firma Autografa in Presenza (Cartaceo / PDF)</option>
+                      <option value="Distanza OTP">Firma Elettronica a Distanza con Codice OTP</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">Ente / Polo Titolare del Trattamento:</label>
+                    <select
+                      value={moduloForm.ente}
+                      onChange={e => setModuloForm({ ...moduloForm, ente: e.target.value })}
+                      className="w-full border rounded-xl px-3 py-2 bg-white font-semibold"
+                    >
+                      {ENTI_FAPI.map(en => <option key={en.id} value={en.id}>{en.label}</option>)}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid md:grid-cols-4 gap-3 text-xs">
+                  <input
+                    type="text"
+                    placeholder="Cognome e Nome Dichiarante *"
+                    value={moduloForm.cliente}
+                    onChange={e => setModuloForm({ ...moduloForm, cliente: e.target.value })}
+                    className="border rounded-xl px-3 py-2 bg-white font-semibold"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Codice Fiscale *"
+                    value={moduloForm.cf}
+                    onChange={e => setModuloForm({ ...moduloForm, cf: e.target.value.toUpperCase() })}
+                    className="border rounded-xl px-3 py-2 bg-white font-mono"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Estremi Documento Identità (es. CI / Patente)"
+                    value={moduloForm.documentoIdentita}
+                    onChange={e => setModuloForm({ ...moduloForm, documentoIdentita: e.target.value })}
+                    className="border rounded-xl px-3 py-2 bg-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Cellulare / Recapito per OTP"
+                    value={moduloForm.telefono}
+                    onChange={e => setModuloForm({ ...moduloForm, telefono: e.target.value })}
+                    className="border rounded-xl px-3 py-2 bg-white"
+                  />
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-3 text-xs">
+                  <input
+                    type="text"
+                    placeholder="Oggetto della pratica / dichiarazione (es. Modello 730, ISEE, Domanda Pensione, Contabilità...)"
+                    value={moduloForm.servizio}
+                    onChange={e => setModuloForm({ ...moduloForm, servizio: e.target.value })}
+                    className="border rounded-xl px-3 py-2 bg-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Elenco sintetico documenti consegnati / dichiarati dal cliente"
+                    value={moduloForm.noteDichiarazione}
+                    onChange={e => setModuloForm({ ...moduloForm, noteDichiarazione: e.target.value })}
+                    className="border rounded-xl px-3 py-2 bg-white"
+                  />
+                </div>
+
+                {moduloForm.modalitaFirma === "Distanza OTP" && (
+                  <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 space-y-3 text-xs">
+                    <div className="font-extrabold text-indigo-950">
+                      🔐 Procedura di Verifica a Distanza tramite Codice OTP
+                    </div>
+                    <div className="grid md:grid-cols-4 gap-3 items-center">
+                      <select
+                        value={moduloForm.canaleOtp}
+                        onChange={e => setModuloForm({ ...moduloForm, canaleOtp: e.target.value })}
+                        className="border rounded-xl px-3 py-2 bg-white font-semibold"
+                      >
+                        <option value="SMS / WhatsApp">Invio su Cellulare (SMS / WhatsApp)</option>
+                        <option value="Email">Invio su Email Dichiarante</option>
+                        <option value="Telefonata / Messaggio">Verifica Diretta su Recapito</option>
+                      </select>
+
+                      <button
+                        type="button"
+                        onClick={generaOtpModulo}
+                        className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3.5 py-2 rounded-xl"
+                      >
+                        1. Genera Codice OTP
+                      </button>
+
+                      <div className="bg-white border border-indigo-300 rounded-xl px-3 py-2 font-mono font-extrabold text-center text-indigo-900">
+                        {moduloForm.otpGenerato ? `OTP: ${moduloForm.otpGenerato}` : "In attesa generazione"}
+                      </div>
+
+                      <input
+                        type="text"
+                        maxLength={6}
+                        placeholder="2. Digita OTP confermato dal cliente"
+                        value={moduloForm.otpInseritoCliente}
+                        onChange={e => setModuloForm({ ...moduloForm, otpInseritoCliente: e.target.value })}
+                        className="border-2 border-indigo-400 rounded-xl px-3 py-2 bg-white font-mono font-bold"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-2 text-xs bg-slate-50 p-3.5 rounded-2xl border">
+                  <label className="flex items-start gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={moduloForm.gdprAccettato}
+                      onChange={e => setModuloForm({ ...moduloForm, gdprAccettato: e.target.checked })}
+                      className="mt-0.5"
+                    />
+                    <span>
+                      <strong>Conferma Informativa & Consenso GDPR (Art. 13 e Art. 9 Reg. UE 2016/679):</strong> il cliente dichiara di aver ricevuto l'informativa sul trattamento dei dati personali e particolari per l'espletamento dell'incarico.
+                    </span>
+                  </label>
+                  <label className="flex items-start gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={moduloForm.responsabilitaAccettata}
+                      onChange={e => setModuloForm({ ...moduloForm, responsabilitaAccettata: e.target.checked })}
+                      className="mt-0.5"
+                    />
+                    <span>
+                      <strong>Assunzione Totale di Responsabilità (Art. 46-47-76 D.P.R. 445/2000):</strong> il cliente si assume ogni esclusiva responsabilità civile, fiscale e penale sulla veridicità, completezza e autenticità dei dati e dei documenti forniti, manlevando espressamente lo Studio/Ente e l'operatore da ogni conseguenza derivante da dichiarazioni inesatte, incomplete o mendaci.
+                    </span>
+                  </label>
+                </div>
+
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={confermaEValidaModulo}
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-5 py-2.5 rounded-xl shadow"
+                  >
+                    ✓ Registra Firma GDPR + Responsabilità su Supabase
+                  </button>
+                </div>
+              </div>
+
+              {/* Foglio stampabile / PDF */}
+              <div className="panel-card print-sheet rounded-2xl p-6 md:p-8 bg-white space-y-5 text-xs leading-relaxed text-slate-800">
+                <div className="border-b-2 border-slate-900 pb-3 flex flex-col md:flex-row md:items-center justify-between gap-2">
+                  <div>
+                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">
+                      {config.rete} • Polo {moduloForm.ente} • Sede {moduloForm.sede}
+                    </div>
+                    <h3 className="text-base font-extrabold text-slate-950 mt-0.5">
+                      MODULO UNICO DI CONSENSO PRIVACY (GDPR) E DICHIARAZIONE DI ASSUNZIONE DI RESPONSABILITÀ
+                    </h3>
+                  </div>
+                  <div className="font-mono text-[11px] bg-slate-100 px-3 py-1.5 rounded-lg border">
+                    Pratica: {selectedPraticaIdModulo || "NUOVA"} • Data: {new Date().toLocaleDateString("it-IT")}
+                  </div>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                  <div><strong>Il/La Sottoscritto/a:</strong> {moduloForm.cliente || "________________________________________"}</div>
+                  <div><strong>Codice Fiscale:</strong> <span className="font-mono">{moduloForm.cf || "________________________"}</span></div>
+                  <div><strong>Documento d'Identità:</strong> {moduloForm.documentoIdentita || "________________________________"}</div>
+                  <div><strong>Recapito Telefonico:</strong> {moduloForm.telefono || "________________________"}</div>
+                  <div className="md:col-span-2"><strong>Oggetto Pratica / Incarico:</strong> {moduloForm.servizio || "________________________________________________________________"}</div>
+                  {moduloForm.noteDichiarazione && (
+                    <div className="md:col-span-2"><strong>Documentazione / Dati Dichiarati:</strong> {moduloForm.noteDichiarazione}</div>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="font-extrabold text-slate-950 uppercase text-[11px] tracking-wide">
+                    Sezione A — Informativa e Consenso al Trattamento dei Dati Personali (Reg. UE 2016/679 - GDPR)
+                  </h4>
+                  <p>
+                    Ai sensi degli artt. 13 e 14 del Regolamento (UE) 2016/679 (GDPR), il/la sottoscritto/a dichiara di essere stato/a informato/a che i dati personali, reddituali, patrimoniali, previdenziali e, ove strettamente necessari alla pratica richiesta, i dati appartenenti a categorie particolari ex art. 9 GDPR (stato di salute, invalidità, adesione sindacale), saranno trattati esclusivamente per l'esecuzione del mandato conferito, la trasmissione telematica agli Enti competenti (INPS, Agenzia delle Entrate, Camera di Commercio, Enti locali e previdenziali) e l'adempimento dei relativi obblighi di legge. I dati saranno conservati per il periodo previsto dalla normativa fiscale, civilistica e previdenziale vigente (10 anni). L'interessato può esercitare i diritti di accesso, rettifica, cancellazione e limitazione scrivendo al Titolare del trattamento.
+                  </p>
+                  <p className="font-bold text-slate-900">
+                    [✓] Esprimo il consenso libero, specifico e informato al trattamento dei dati personali e particolari per le finalità sopra indicate.
+                  </p>
+                </div>
+
+                <div className="space-y-2 border-t border-slate-200 pt-3">
+                  <h4 className="font-extrabold text-slate-950 uppercase text-[11px] tracking-wide">
+                    Sezione B — Dichiarazione Sostitutiva, Veridicità dei Dati e Assunzione Totale di Responsabilità
+                  </h4>
+                  <p>
+                    Consapevole delle sanzioni penali previste dall'art. 76 del D.P.R. 28 dicembre 2000, n. 445 in caso di dichiarazioni mendaci, formazione o uso di atti falsi, nonché della decadenza dai benefici eventualmente conseguiti ai sensi dell'art. 75 del medesimo D.P.R., il/la sottoscritto/a <strong>DICHIARA SOTTO LA PROPRIA ESCLUSIVA RESPONSABILITÀ</strong> che tutti i dati anagrafici, reddituali, contabili, contributivi e documentali comunicati e/o consegnati all'operatore e all'Ente <strong>{moduloForm.ente}</strong> sono veritieri, completi, aggiornati e conformi agli originali in proprio possesso.
+                  </p>
+                  <p>
+                    Il/La sottoscritto/a si assume ogni più ampia ed esclusiva responsabilità civile, amministrativa, tributaria e penale per quanto dichiarato, <strong>manlevando e tenendo indenne</strong> sin d'ora lo Studio, l'Ente <strong>{moduloForm.ente}</strong>, i suoi collaboratori e l'operatore incaricato da qualsiasi contestazione, sanzione, accertamento, recupero di somme o pretesa avanzata da Enti pubblici o terzi in dipendenza di omissioni, inesattezze o falsità nei dati o documenti forniti.
+                  </p>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-6 pt-4 border-t border-slate-300">
+                  <div className="p-3.5 rounded-xl border border-slate-300 bg-slate-50/70 space-y-2">
+                    <div className="font-extrabold text-slate-900">Modalità di Sottoscrizione: {moduloForm.modalitaFirma}</div>
+                    {moduloForm.modalitaFirma === "Distanza OTP" ? (
+                      <div className="space-y-1 text-[11px]">
+                        <div>Canale invio OTP: <strong>{moduloForm.canaleOtp}</strong> ({moduloForm.telefono || "recapito verificato"})</div>
+                        <div>Codice OTP univoco: <strong className="font-mono text-indigo-800">{moduloForm.otpGenerato || "______"}</strong></div>
+                        <div>Stato verifica: <strong>{moduloForm.otpInseritoCliente && moduloForm.otpInseritoCliente === moduloForm.otpGenerato ? "CONFERMATO DAL DICHIARANTE" : "In attesa conferma OTP"}</strong></div>
+                      </div>
+                    ) : (
+                      <div className="pt-6 border-b border-dashed border-slate-500 text-[11px] text-slate-500">
+                        Firma autografa leggibile del Dichiarante (per consenso GDPR e assunzione responsabilità)
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="p-3.5 rounded-xl border border-slate-300 bg-slate-50/70 flex flex-col justify-between">
+                    <div className="font-extrabold text-slate-900">Identificazione Operatore / Ricezione Mandato</div>
+                    <div className="pt-6 border-b border-dashed border-slate-500 text-[11px] text-slate-500">
+                      Timbro / Sigla Operatore ({config.operatore})
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {activeTab === "ced" && (
+            <section className="panel-card rounded-2xl p-5 space-y-5">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-extrabold text-slate-900">CED, ITSM & Compliance GDPR (Reg. UE 2016/679)</h2>
+                  <p className="text-xs text-slate-600">
+                    Registro dei trattamenti per polo operativo, stato delle firme privacy/responsabilità e registro segnalazioni CED / Data Breach.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("deleghe")}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl"
+                >
+                  ✍️ Vai al Modulo GDPR & Responsabilità
+                </button>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b bg-slate-50 text-[11px] uppercase text-slate-500">
+                      <th className="py-2.5 px-3">Ambito / Polo</th>
+                      <th className="py-2.5 px-3">Categorie di Dati Trattati</th>
+                      <th className="py-2.5 px-3">Base Giuridica</th>
+                      <th className="py-2.5 px-3">Conservazione</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {REGISTRO_TRATTAMENTI_GDPR.map((row, idx) => (
+                      <tr key={idx} className="align-top">
+                        <td className="py-3 px-3 font-extrabold text-indigo-800">{row.ambito}</td>
+                        <td className="py-3 px-3 text-slate-700">{row.categorieDati}</td>
+                        <td className="py-3 px-3 text-slate-700">{row.baseGiuridica}</td>
+                        <td className="py-3 px-3 font-semibold text-slate-900">{row.conservazione}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="border-t pt-4 space-y-3">
+                <h3 className="text-sm font-extrabold text-slate-900">Ticket CED, Sicurezza Informatica & Registro Data Breach</h3>
+                <form onSubmit={aggiungiTicketCed} className="grid md:grid-cols-4 gap-3 text-xs bg-slate-50 p-3.5 rounded-2xl border">
+                  <select
+                    value={nuovoTicket.categoria}
+                    onChange={e => setNuovoTicket({ ...nuovoTicket, categoria: e.target.value })}
+                    className="border rounded-xl px-3 py-2 bg-white font-semibold"
+                  >
+                    <option value="GDPR / Privacy">GDPR / Privacy & Consensi</option>
+                    <option value="Data Breach">Segnalazione Data Breach (72h)</option>
+                    <option value="CED / Portali">Assistenza CED / Portali Enti</option>
+                    <option value="Backup / Sicurezza">Verifica Backup & Accessi</option>
+                  </select>
+                  <input
+                    type="text"
+                    placeholder="Descrizione intervento o segnalazione..."
+                    value={nuovoTicket.oggetto}
+                    onChange={e => setNuovoTicket({ ...nuovoTicket, oggetto: e.target.value })}
+                    className="md:col-span-2 border rounded-xl px-3 py-2 bg-white"
+                  />
+                  <button type="submit" className="bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl py-2 px-4">
+                    Registra Ticket
+                  </button>
+                </form>
+
+                {tickets.length === 0 ? (
+                  <p className="text-xs text-slate-500">Nessun ticket CED o segnalazione GDPR registrata.</p>
+                ) : (
+                  <div className="divide-y border rounded-2xl bg-white px-3 text-xs">
+                    {tickets.map(t => (
+                      <div key={t.id} className="py-2.5 flex justify-between items-center gap-2">
+                        <span><strong>{t.id}</strong> • [{t.categoria}] {t.sede} — {t.oggetto} ({t.data})</span>
+                        <span className="font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">{t.stato}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </section>
           )}
 
@@ -864,16 +1283,6 @@
             </section>
           )}
 
-          {activeTab === "deleghe" && (
-            <section className="panel-card rounded-2xl p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-base font-extrabold text-slate-900">Deleghe A9 & Firma OTP</h2>
-                <button type="button" onClick={() => window.print()} className="bg-slate-900 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl">Stampa / PDF</button>
-              </div>
-              <p className="text-xs text-slate-600">Mandati con codice sindacale A9, dichiarazione di responsabilità e codice OTP a 6 cifre.</p>
-            </section>
-          )}
-
           {activeTab === "prevido" && (
             <section className="panel-card rounded-2xl p-5 space-y-2">
               <h2 className="text-base font-extrabold text-slate-900">Prevido Pro</h2>
@@ -896,23 +1305,6 @@
             </section>
           )}
 
-          {activeTab === "ced" && (
-            <section className="panel-card rounded-2xl p-5 space-y-3">
-              <h2 className="text-base font-extrabold text-slate-900">CED, ITSM & GDPR</h2>
-              <p className="text-xs text-slate-600">Presidio tecnico e tutela dati personali (GDPR) per {config.rete}.</p>
-              {tickets.length === 0 ? (
-                <p className="text-xs text-slate-500">Nessun ticket attivo registrato.</p>
-              ) : (
-                tickets.map(t => (
-                  <div key={t.id} className="p-3 rounded-xl border bg-slate-50 text-xs flex justify-between">
-                    <span><strong>{t.id}</strong> • {t.sede} — {t.oggetto}</span>
-                    <span className="font-bold text-emerald-700">{t.stato}</span>
-                  </div>
-                ))
-              )}
-            </section>
-          )}
-
           {activeTab === "spid" && (
             <section className="panel-card rounded-2xl p-5 space-y-4">
               <h2 className="text-base font-extrabold text-slate-900">SPID, FAPI & Chiavi (Chiave FAPI / Chiavi)</h2>
@@ -920,8 +1312,15 @@
                 <div className="p-4 rounded-xl border bg-slate-50 space-y-2">
                   <div className="font-extrabold text-slate-900">Credenziali Operatore & Recapito</div>
                   <p>Operatore: <strong>{config.operatore}</strong></p>
-                  <p>Modalità accesso: <strong>{config.modalitaAccesso || "SPID Personale + Cambio Utenza CAF / Ente Abilitato"}</strong></p>
+                  <p>Modalità accesso: <strong>{config.modalitaAccesso}</strong></p>
                   <p>Recapito Toscana: <strong>{config.recapitoToscana}</strong> ({config.notaRecapito})</p>
+                  <button
+                    type="button"
+                    onClick={azzeraTuttiDatiFittizi}
+                    className="mt-2 bg-rose-600 hover:bg-rose-700 text-white font-bold px-3.5 py-1.5 rounded-lg"
+                  >
+                    ↺ Azzera Tutti i Dati
+                  </button>
                 </div>
                 <div className="p-4 rounded-xl border bg-indigo-50/50 space-y-2">
                   <div className="font-extrabold text-indigo-950">Sincronizzazione Supabase</div>
@@ -944,7 +1343,7 @@
               <div>
                 <h2 className="text-base font-extrabold text-slate-900">Portali Istituzionali & Gestionali Esterni</h2>
                 <p className="text-xs text-slate-600 mt-0.5">
-                  L'accesso avviene tramite autenticazione SPID personale e successivo cambio utenza CAF / ente abilitato (nessuna credenziale salvata in chiaro nel browser).
+                  L'accesso avviene tramite autenticazione SPID personale e successivo cambio utenza CAF / ente abilitato.
                 </p>
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3 mt-4 text-xs">
                   {PORTALI_ENTI_RAPIDI.map(p => (
