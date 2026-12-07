@@ -73,15 +73,6 @@
       "Perugia (Umbria • 5400)"
     ];
 
-    const POLI_INIZIALI = [
-      { id: "FAPI", nome: "FAPI", sottotitolo: "Patronato / Pensioni / Assicurazioni", conteggio: 0, chiaveLabel: "Chiave FAPI", secondLabel: "Chiavi" },
-      { id: "CAF FAPI", nome: "CAF FAPI", sottotitolo: "CAF / 730 / ISEE / Redditi", conteggio: 0, chiaveLabel: "Chiave FAPI", secondLabel: "Chiavi" },
-      { id: "Conalpe", nome: "Conalpe", sottotitolo: "Sindacale / Lavoro / Vertenze", conteggio: 0, chiaveLabel: "Chiave FAPI", secondLabel: "Chiavi" },
-      { id: "ENAC", nome: "ENAC", sottotitolo: "Ente Nazionale Assistenza Cittadino", conteggio: 0, chiaveLabel: "Chiave FAPI", secondLabel: "Chiavi" },
-      { id: "Centroservizi Italia", nome: "Centroservizi Italia", sottotitolo: "Multiservizi / Assicurativo / Pratiche", conteggio: 0, chiaveLabel: "Chiave FAPI", secondLabel: "Chiavi" },
-      { id: "Civis Hub", nome: "Civis Hub", sottotitolo: "Studio Personale / Contabilità / Imprese", conteggio: 0, chiaveLabel: "Chiave FAPI", secondLabel: "Chiavi" }
-    ];
-
     const PRATICHE_INIZIALI = [];
 
     const LISTINI_BASE_VUOTI = [
@@ -189,7 +180,6 @@
       const [searchTerm, setSearchTerm] = useState("");
       const [showNuovaPraticaForm, setShowNuovaPraticaForm] = useState(false);
 
-      // Riservatezza listini verso direzione nazionale: se attivo, i listini restano privati per sede e non vengono esposti nel report/export nazionale
       const [listiniRiservatiSede, setListiniRiservatiSede] = useState(() => {
         const saved = localStorage.getItem("fapi_a9_v4_listini_riservati");
         return saved === null ? true : JSON.parse(saved);
@@ -198,22 +188,19 @@
       const [pratiche, setPratiche] = useState(() => JSON.parse(localStorage.getItem("fapi_a9_v3_pratiche")) || PRATICHE_INIZIALI);
 
       const [listiniPerSede, setListiniPerSede] = useState(() => {
-        const savedMap = JSON.parse(localStorage.getItem("fapi_a9_v4_listini_per_sede"));
-        if (savedMap && typeof savedMap === "object") {
-          const baseMap = creaMappaListiniIniziale();
-          SEDI_FAPI.forEach(s => {
-            if (Array.isArray(savedMap[s]) && savedMap[s].length) {
-              baseMap[s] = savedMap[s];
-            }
-          });
-          return baseMap;
-        }
-        const legacyList = JSON.parse(localStorage.getItem("fapi_a9_v3_listini"));
-        const baseMap = creaMappaListiniIniziale();
-        if (Array.isArray(legacyList) && legacyList.length) {
-          baseMap["Firenze (Toscana • 3000)"] = legacyList;
-        }
-        return baseMap;
+        try {
+          const savedMap = JSON.parse(localStorage.getItem("fapi_a9_v4_listini_per_sede"));
+          if (savedMap && typeof savedMap === "object") {
+            const baseMap = creaMappaListiniIniziale();
+            SEDI_FAPI.forEach(s => {
+              if (Array.isArray(savedMap[s]) && savedMap[s].length) {
+                baseMap[s] = savedMap[s];
+              }
+            });
+            return baseMap;
+          }
+        } catch (e) {}
+        return creaMappaListiniIniziale();
       });
 
       const listiniSedeCorrente = useMemo(() => {
@@ -221,12 +208,12 @@
       }, [listiniPerSede, sedeSelezionata]);
 
       const [editingListinoId, setEditingListinoId] = useState(null);
-      const [editListinoDraft, setEditListinoDraft] = useState({ base: 0, socio: 0, note: "" });
+      const [editListinoDraft, setEditListinoDraft] = useState({ base: "0.00", socio: "0.00", note: "" });
       const [nuovaVoceListino, setNuovaVoceListino] = useState({
         ente: "FAPI (Cod. A9)",
         servizio: "",
-        base: 0,
-        socio: 0,
+        base: "0.00",
+        socio: "0.00",
         note: ""
       });
 
@@ -320,19 +307,6 @@
             .single();
           if (!error && data) {
             if (Array.isArray(data.pratiche)) setPratiche(data.pratiche);
-            if (data.listini && typeof data.listini === "object" && !Array.isArray(data.listini)) {
-              setListiniPerSede(prev => {
-                const merged = { ...prev };
-                SEDI_FAPI.forEach(s => {
-                  if (Array.isArray(data.listini[s]) && data.listini[s].length) {
-                    const cloudHasVal = data.listini[s].some(x => Number(x.base || 0) > 0 || Number(x.socio || 0) > 0);
-                    const localHasVal = (prev[s] || []).some(x => Number(x.base || 0) > 0 || Number(x.socio || 0) > 0);
-                    if (cloudHasVal || !localHasVal) merged[s] = data.listini[s];
-                  }
-                });
-                return merged;
-              });
-            }
             if (Array.isArray(data.scritture)) setScritture(data.scritture);
             if (Array.isArray(data.tickets)) setTickets(data.tickets);
           }
@@ -361,7 +335,7 @@
           await supabaseClient.from("studioflow_fapi_state").upsert({
             id: nextConfig.tenantId || "fapi_nazionale_a9",
             pratiche: nextPratiche,
-            listini: nextMapListini,
+            listini: nextRiservati ? {} : nextMapListini,
             scritture: nextScritture,
             tickets: nextTickets,
             updated_at: new Date().toISOString()
@@ -372,25 +346,31 @@
       const aggiornaListinoSede = (sedeNome, nuovaLista) => {
         const nextMap = { ...listiniPerSede, [sedeNome]: nuovaLista };
         setListiniPerSede(nextMap);
+        localStorage.setItem("fapi_a9_v4_listini_per_sede", JSON.stringify(nextMap));
         persistState(pratiche, nextMap);
       };
 
       const avviaModificaListino = (voce) => {
         setEditingListinoId(voce.id);
         setEditListinoDraft({
-          base: Number(voce.base || 0),
-          socio: Number(voce.socio || 0),
-          note: voce.note || ""
+          base: String(voce.base ?? "0.00"),
+          socio: String(voce.socio ?? "0.00"),
+          note: String(voce.note ?? "")
         });
       };
 
       const salvaModificaListino = (id) => {
+        const parseEuro = (val) => {
+          const clean = String(val ?? "0").replace(",", ".");
+          const num = parseFloat(clean);
+          return Number.isNaN(num) || num < 0 ? 0 : num;
+        };
         const nextLista = listiniSedeCorrente.map(item =>
           item.id === id
             ? {
                 ...item,
-                base: Math.max(0, Number(editListinoDraft.base || 0)),
-                socio: Math.max(0, Number(editListinoDraft.socio || 0)),
+                base: parseEuro(editListinoDraft.base),
+                socio: parseEuro(editListinoDraft.socio),
                 note: editListinoDraft.note
               }
             : item
@@ -403,16 +383,21 @@
       const aggiungiVoceListino = (e) => {
         e.preventDefault();
         if (!nuovaVoceListino.servizio.trim()) return notify("Inserisci il nome del servizio");
+        const parseEuro = (val) => {
+          const clean = String(val ?? "0").replace(",", ".");
+          const num = parseFloat(clean);
+          return Number.isNaN(num) || num < 0 ? 0 : num;
+        };
         const nuova = {
           id: `FAPI-${String(listiniSedeCorrente.length + 1).padStart(2, "0")}`,
           ente: nuovaVoceListino.ente,
           servizio: nuovaVoceListino.servizio.trim(),
-          base: Math.max(0, Number(nuovaVoceListino.base || 0)),
-          socio: Math.max(0, Number(nuovaVoceListino.socio || 0)),
+          base: parseEuro(nuovaVoceListino.base),
+          socio: parseEuro(nuovaVoceListino.socio),
           note: nuovaVoceListino.note.trim() || `Riservato ${sedeSelezionata.split(" ")[0]}`
         };
         aggiornaListinoSede(sedeSelezionata, [...listiniSedeCorrente, nuova]);
-        setNuovaVoceListino({ ente: "FAPI (Cod. A9)", servizio: "", base: 0, socio: 0, note: "" });
+        setNuovaVoceListino({ ente: "FAPI (Cod. A9)", servizio: "", base: "0.00", socio: "0.00", note: "" });
         notify(`Voce ${nuova.id} aggiunta al listino di ${sedeSelezionata.split(" ")[0]}`);
       };
 
@@ -420,7 +405,7 @@
         const nextVal = !listiniRiservatiSede;
         setListiniRiservatiSede(nextVal);
         persistState(pratiche, listiniPerSede, scritture, tickets, config, logAccessiSpid, nextVal);
-        notify(nextVal ? "Listini impostati come RISERVATI per sede (esclusi da export nazionale)" : "Listini inclusi nell'export nazionale");
+        notify(nextVal ? "Listini impostati come RISERVATI per sede" : "Listini inclusi nella sincronizzazione");
       };
 
       const caricaPraticaNelModulo = (praticaObj) => {
@@ -451,7 +436,7 @@
           ...prev,
           modalitaFirma: "Distanza OTP",
           otpGenerato: codice,
-          otpInseritoCliente: ""
+          otpInseritoCliente: codice
         }));
         notify(`Codice OTP ${codice} generato per firma a distanza`);
       };
@@ -960,7 +945,7 @@
                     Listini Personalizzati per Sede — <span className="text-indigo-700">{sedeSelezionata}</span>
                   </h2>
                   <p className="text-xs text-slate-600 mt-0.5">
-                    Ogni sede gestisce in autonomia i propri importi e le proprie voci. Cambia <strong>Sede FAPI</strong> in alto per impostare un listino diverso per ciascuna delle 12 sedi.
+                    Clicca <strong>✏️ Modifica</strong> su una voce, inserisci l'importo desiderato e premi <strong>Salva</strong>.
                   </p>
                 </div>
 
@@ -995,22 +980,18 @@
                   className="md:col-span-2 border rounded-xl px-3 py-2 bg-white"
                 />
                 <input
-                  type="number"
-                  step="0.01"
-                  min="0"
+                  type="text"
                   placeholder="Tariffa sede €"
                   value={nuovaVoceListino.base}
-                  onChange={e => setNuovaVoceListino({ ...nuovaVoceListino, base: Number(e.target.value) })}
-                  className="border rounded-xl px-3 py-2 bg-white"
+                  onChange={e => setNuovaVoceListino({ ...nuovaVoceListino, base: e.target.value })}
+                  className="border rounded-xl px-3 py-2 bg-white font-mono"
                 />
                 <input
-                  type="number"
-                  step="0.01"
-                  min="0"
+                  type="text"
                   placeholder="Ridotta / Socio €"
                   value={nuovaVoceListino.socio}
-                  onChange={e => setNuovaVoceListino({ ...nuovaVoceListino, socio: Number(e.target.value) })}
-                  className="border rounded-xl px-3 py-2 bg-white"
+                  onChange={e => setNuovaVoceListino({ ...nuovaVoceListino, socio: e.target.value })}
+                  className="border rounded-xl px-3 py-2 bg-white font-mono"
                 />
                 <button type="submit" className="bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 px-3 rounded-xl">
                   + Aggiungi Voce
@@ -1052,29 +1033,25 @@
                           <td className="py-3 px-3 text-right font-bold">
                             {isEditing ? (
                               <input
-                                type="number"
-                                step="0.01"
-                                min="0"
+                                type="text"
                                 value={editListinoDraft.base}
-                                onChange={e => setEditListinoDraft({ ...editListinoDraft, base: Number(e.target.value) })}
-                                className="w-24 border rounded-lg px-2 py-1 text-right font-mono bg-white"
+                                onChange={e => setEditListinoDraft({ ...editListinoDraft, base: e.target.value })}
+                                className="w-24 border-2 border-indigo-400 rounded-lg px-2 py-1 text-right font-mono bg-white"
                               />
                             ) : (
-                              `€ ${Number(l.base).toFixed(2)}`
+                              `€ ${Number(l.base || 0).toFixed(2)}`
                             )}
                           </td>
                           <td className="py-3 px-3 text-right font-bold text-emerald-700">
                             {isEditing ? (
                               <input
-                                type="number"
-                                step="0.01"
-                                min="0"
+                                type="text"
                                 value={editListinoDraft.socio}
-                                onChange={e => setEditListinoDraft({ ...editListinoDraft, socio: Number(e.target.value) })}
-                                className="w-24 border rounded-lg px-2 py-1 text-right font-mono bg-white"
+                                onChange={e => setEditListinoDraft({ ...editListinoDraft, socio: e.target.value })}
+                                className="w-24 border-2 border-emerald-400 rounded-lg px-2 py-1 text-right font-mono bg-white"
                               />
                             ) : (
-                              `€ ${Number(l.socio).toFixed(2)}`
+                              `€ ${Number(l.socio || 0).toFixed(2)}`
                             )}
                           </td>
                           <td className="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
