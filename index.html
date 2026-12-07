@@ -173,6 +173,13 @@
       }
     ];
 
+    const escapeHtml = (str = "") =>
+      String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
     function App() {
       const [activeTab, setActiveTab] = useState("coda");
       const [enteSelezionato, setEnteSelezionato] = useState("FAPI (Cod. A9)");
@@ -434,6 +441,116 @@
         link.download = doc.nomeFile;
         link.click();
         notify(`Download avviato: ${doc.nomeFile}`);
+      };
+
+      const scaricaModuloFirmaAMano = (praticaObj = null) => {
+        const dati = praticaObj
+          ? {
+              praticaId: praticaObj.id,
+              cliente: praticaObj.cliente || "",
+              cf: praticaObj.cf || "",
+              documentoIdentita: praticaObj.documentoIdentita || "",
+              telefono: praticaObj.telefono || "",
+              ente: praticaObj.ente || moduloForm.ente,
+              sede: praticaObj.sede || moduloForm.sede || sedeSelezionata,
+              servizio: praticaObj.servizio || "",
+              noteDichiarazione: praticaObj.noteDichiarazione || ""
+            }
+          : {
+              praticaId: selectedPraticaIdModulo || "NUOVA",
+              cliente: moduloForm.cliente || "",
+              cf: moduloForm.cf || "",
+              documentoIdentita: moduloForm.documentoIdentita || "",
+              telefono: moduloForm.telefono || "",
+              ente: moduloForm.ente,
+              sede: moduloForm.sede || sedeSelezionata,
+              servizio: moduloForm.servizio || "",
+              noteDichiarazione: moduloForm.noteDichiarazione || ""
+            };
+
+        const dataOggi = new Date().toLocaleDateString("it-IT");
+        const htmlModulo = `<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Modulo Firma a Mano — ${escapeHtml(dati.cliente || dati.praticaId)}</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 28px; line-height: 1.5; font-size: 12px; }
+    .header { border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .meta { font-size: 11px; color: #3730a3; font-weight: bold; text-transform: uppercase; }
+    h1 { font-size: 16px; margin: 4px 0 0; }
+    .badge { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 6px; font-family: monospace; font-size: 11px; }
+    .box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+    .full { grid-column: 1 / -1; }
+    h2 { font-size: 12px; text-transform: uppercase; margin: 14px 0 6px; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+    .sign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; }
+    .sign-box { border: 1px solid #94a3b8; border-radius: 8px; padding: 12px; background: #fafafa; }
+    .sign-line { border-bottom: 1px dashed #475569; height: 42px; margin-top: 8px; }
+    .hint { font-size: 10px; color: #64748b; margin-top: 4px; }
+    @media print { body { margin: 14px; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="meta">${escapeHtml(config.rete)} • Polo ${escapeHtml(dati.ente)} • Sede ${escapeHtml(dati.sede)}</div>
+      <h1>MODULO DI CONSENSO PRIVACY (GDPR) E ASSUNZIONE DI RESPONSABILITÀ — FIRMA A MANO</h1>
+    </div>
+    <div class="badge">Pratica: ${escapeHtml(dati.praticaId)}<br/>Data: ${escapeHtml(dataOggi)}</div>
+  </div>
+
+  <div class="box">
+    <div class="grid">
+      <div><strong>Il/La Sottoscritto/a:</strong> ${escapeHtml(dati.cliente) || "____________________________________"}</div>
+      <div><strong>Codice Fiscale:</strong> ${escapeHtml(dati.cf) || "____________________________"}</div>
+      <div><strong>Documento d'Identità:</strong> ${escapeHtml(dati.documentoIdentita) || "____________________________"}</div>
+      <div><strong>Recapito / Note:</strong> ${escapeHtml(dati.telefono) || "____________________________"}</div>
+      <div class="full"><strong>Oggetto Pratica / Incarico:</strong> ${escapeHtml(dati.servizio) || "____________________________________________________________________________"}</div>
+      ${dati.noteDichiarazione ? `<div class="full"><strong>Documentazione / Dati Dichiarati:</strong> ${escapeHtml(dati.noteDichiarazione)}</div>` : ""}
+    </div>
+  </div>
+
+  <h2>Sezione A — Informativa e Consenso al Trattamento dei Dati Personali (Reg. UE 2016/679 - GDPR)</h2>
+  <p>
+    Ai sensi degli artt. 13 e 14 del Regolamento (UE) 2016/679 (GDPR), il/la sottoscritto/a dichiara di essere stato/a informato/a che i dati personali, reddituali, patrimoniali, previdenziali e, ove strettamente necessari alla pratica richiesta, i dati appartenenti a categorie particolari ex art. 9 GDPR (stato di salute, invalidità, adesione sindacale), saranno trattati esclusivamente per l'esecuzione del mandato conferito, la trasmissione telematica agli Enti competenti (INPS, Agenzia delle Entrate, Camera di Commercio, Enti locali e previdenziali) e l'adempimento dei relativi obblighi di legge. I dati saranno conservati per il periodo previsto dalla normativa fiscale, civilistica e previdenziale vigente (10 anni).
+  </p>
+  <p><strong>[X] Esprimo il consenso libero, specifico e informato al trattamento dei dati personali e particolari per le finalità sopra indicate.</strong></p>
+
+  <h2>Sezione B — Dichiarazione Sostitutiva, Veridicità dei Dati e Assunzione Totale di Responsabilità</h2>
+  <p>
+    Consapevole delle sanzioni penali previste dall'art. 76 del D.P.R. 28 dicembre 2000, n. 445 in caso di dichiarazioni mendaci, formazione o uso di atti falsi, nonché della decadenza dai benefici eventualmente conseguiti ai sensi dell'art. 75 del medesimo D.P.R., il/la sottoscritto/a <strong>DICHIARA SOTTO LA PROPRIA ESCLUSIVA RESPONSABILITÀ</strong> che tutti i dati anagrafici, reddituali, contabili, contributivi e documentali comunicati e/o consegnati all'operatore e all'Ente <strong>${escapeHtml(dati.ente)}</strong> sono veritieri, completi, aggiornati e conformi agli originali in proprio possesso.
+  </p>
+  <p>
+    Il/La sottoscritto/a si assume ogni più ampia ed esclusiva responsabilità civile, amministrativa, tributaria e penale per quanto dichiarato, <strong>manlevando e tenendo indenne</strong> sin d'ora lo Studio, l'Ente <strong>${escapeHtml(dati.ente)}</strong>, i suoi collaboratori e l'operatore incaricato da qualsiasi contestazione, sanzione, accertamento, recupero di somme o pretesa avanzata da Enti pubblici o terzi in dipendenza di omissioni, inesattezze o falsità nei dati o documenti forniti.
+  </p>
+
+  <div class="sign-grid">
+    <div class="sign-box">
+      <strong>Firma Autografa del Dichiarante (a mano)</strong>
+      <div class="sign-line"></div>
+      <div class="hint">Firma leggibile per consenso GDPR e assunzione totale di responsabilità</div>
+    </div>
+    <div class="sign-box">
+      <strong>Data, Luogo e Ricezione Operatore</strong>
+      <div class="sign-line"></div>
+      <div class="hint">${escapeHtml(dati.sede)} • ${escapeHtml(config.operatore)}</div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+        const blob = new Blob([htmlModulo], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const baseName = (dati.cliente || dati.praticaId || "Modulo_Firma_A_Mano")
+          .replace(/[^a-zA-Z0-9_-]+/g, "_")
+          .slice(0, 40);
+        a.href = url;
+        a.download = `Modulo_Firma_A_Mano_${baseName}.html`;
+        a.click();
+        URL.revokeObjectURL(url);
+        notify("Modulo per firma a mano scaricato sul PC");
       };
 
       const eliminaDocumento = (idDoc) => {
@@ -965,19 +1082,28 @@
                         {praticaDocsAperta.ente} • {praticaDocsAperta.servizio}
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setPraticaDocsApertaId(null)}
-                      className="text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border px-3 py-1 rounded-lg self-start sm:self-auto"
-                    >
-                      Chiudi ✕
-                    </button>
+                    <div className="flex items-center gap-2 self-start sm:self-auto">
+                      <button
+                        type="button"
+                        onClick={() => scaricaModuloFirmaAMano(praticaDocsAperta)}
+                        className="text-xs font-bold text-slate-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-3 py-1 rounded-lg"
+                      >
+                        ⬇️ Scarica Modulo Firma a Mano
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPraticaDocsApertaId(null)}
+                        className="text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border px-3 py-1 rounded-lg"
+                      >
+                        Chiudi ✕
+                      </button>
+                    </div>
                   </div>
 
                   <div className="grid md:grid-cols-3 gap-2.5 items-center">
                     <input
                       type="text"
-                      placeholder="Nota sul documento (es. scansione CI, modello, ricevuta)..."
+                      placeholder="Nota sul documento (es. scansione modulo firmato a mano, CI, ricevuta)..."
                       value={notaDocPratica}
                       onChange={e => setNotaDocPratica(e.target.value)}
                       className="md:col-span-2 border rounded-xl px-3 py-2 bg-white"
@@ -1324,16 +1450,25 @@
                       Modulo Unico: Informativa GDPR + Dichiarazione Totale di Responsabilità (Presenza o OTP)
                     </h2>
                     <p className="text-xs text-slate-600">
-                      Seleziona una pratica esistente oppure inserisci i dati del cliente per raccogliere consenso privacy e manleva di responsabilità con firma autografa o OTP a distanza.
+                      Usa la firma a distanza con OTP quando il cliente riceve il codice, oppure scarica/stampa il modulo da firmare a mano se non ha il cellulare funzionante.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => window.print()}
-                    className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl shrink-0"
-                  >
-                    🖨️ Stampa / Salva PDF Modulo
-                  </button>
+                  <div className="flex flex-wrap gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => scaricaModuloFirmaAMano()}
+                      className="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold px-4 py-2 rounded-xl"
+                    >
+                      ⬇️ Scarica Modulo Firma a Mano
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl"
+                    >
+                      🖨️ Stampa / Salva PDF Modulo
+                    </button>
+                  </div>
                 </div>
 
                 <div className="grid md:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-2xl border text-xs">
@@ -1363,7 +1498,7 @@
                       onChange={e => setModuloForm({ ...moduloForm, modalitaFirma: e.target.value })}
                       className="w-full border rounded-xl px-3 py-2 bg-white font-bold text-indigo-800"
                     >
-                      <option value="Presenza">Firma Autografa in Presenza (Cartaceo / PDF)</option>
+                      <option value="Presenza">Firma Autografa a Mano (Cartaceo / PDF)</option>
                       <option value="Distanza OTP">Firma Elettronica a Distanza con Codice OTP</option>
                     </select>
                   </div>
@@ -1404,7 +1539,7 @@
                   />
                   <input
                     type="text"
-                    placeholder="Cellulare / Recapito per OTP"
+                    placeholder="Cellulare / Recapito (opz. se senza cell.)"
                     value={moduloForm.telefono}
                     onChange={e => setModuloForm({ ...moduloForm, telefono: e.target.value })}
                     className="border rounded-xl px-3 py-2 bg-white"
