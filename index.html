@@ -3,113 +3,698 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudioFlow Suite - Pratiche</title>
+  <title>StudioFlow Suite — CAF, Patronato & Contabilità</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 820px; margin: 30px auto; padding: 0 16px; background: #f5f6f8; color: #222; }
-    .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 18px; }
-    input, button { padding: 10px 12px; margin: 6px 0; border-radius: 6px; border: 1px solid #ccc; font-size: 14px; }
-    input { width: 100%; box-sizing: border-box; }
-    button { background: #16a34a; color: #fff; border: none; cursor: pointer; font-weight: bold; }
-    button:hover { background: #15803d; }
-    .btn-sec { background: #64748b; }
-    .btn-sec:hover { background: #475569; }
-    .msg { padding: 10px; border-radius: 6px; margin-top: 10px; font-size: 14px; }
-    .ok { background: #dcfce7; color: #166534; }
-    .err { background: #fee2e2; color: #991b1b; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-    th, td { border-bottom: 1px solid #e5e7eb; padding: 8px; text-align: left; font-size: 14px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; }
+    :root {
+      --navy: #0f2942;
+      --navy-dark: #091a2b;
+      --navy-light: #1e3a5f;
+      --teal: #0f766e;
+      --teal-hover: #0d5e58;
+      --gold: #b45309;
+      --gold-bg: #fef3c7;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-txt: #166534;
+      --err-bg: #fee2e2;
+      --err-txt: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* LOGIN SCREEN */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 55%, var(--teal) 100%);
+    }
+    .login-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 430px;
+      padding: 32px;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(9, 26, 43, 0.35);
+    }
+    .login-badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: var(--navy);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    /* APP LAYOUT */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 260px;
+      background: var(--navy);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px 16px;
+      flex-shrink: 0;
+    }
+    .brand-box {
+      padding: 0 10px 20px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 18px;
+    }
+    .brand-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: #fff;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: #93c5fd;
+      margin-top: 4px;
+    }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
+    }
+    .nav-item.active {
+      background: var(--teal);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.35);
+    }
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 14px;
+    }
+    .user-pill {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+      padding: 0 6px;
+      word-break: break-all;
+    }
+
+    /* MAIN CONTENT */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .page-title {
+      margin: 0;
+      font-size: 20px;
+      color: var(--navy);
+    }
+    .page-desc {
+      margin: 2px 0 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .content {
+      padding: 24px 28px;
+      max-width: 1280px;
+      width: 100%;
+    }
+
+    /* CARDS & KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .kpi-card.teal { border-left-color: var(--teal); }
+    .kpi-card.gold { border-left-color: var(--gold); }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+    }
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-top: 6px;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .card h3 {
+      margin: 0 0 14px 0;
+      font-size: 16px;
+      color: var(--navy);
+    }
+
+    /* FORMS */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+    button.btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--teal);
+      color: #fff;
+      transition: background 0.15s ease;
+    }
+    button.btn:hover { background: var(--teal-hover); }
+    button.btn-navy { background: var(--navy); }
+    button.btn-navy:hover { background: var(--navy-light); }
+    button.btn-sm { padding: 6px 10px; font-size: 12px; }
+    button.btn-outline {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff;
+      width: 100%;
+    }
+    button.btn-outline:hover { background: rgba(255,255,255,0.1); }
+
+    /* TABLES & BADGES */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    tr:hover td { background: #f8fafc; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .b-blue { background: #e0f2fe; color: #0369a1; }
+    .b-teal { background: #ccfbf1; color: #0f766e; }
+    .b-gold { background: var(--gold-bg); color: var(--gold); }
+    .b-green { background: #dcfce7; color: #166534; }
+    .b-red { background: #fee2e2; color: #991b1b; }
+
+    .msg { padding: 10px 14px; border-radius: 8px; margin-top: 12px; font-size: 14px; }
+    .ok { background: var(--ok-bg); color: var(--ok-txt); }
+    .err { background: var(--err-bg); color: var(--err-txt); }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    @media (max-width: 820px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .nav-list { flex-direction: row; flex-wrap: wrap; }
+      .nav-item { width: auto; }
+    }
   </style>
 </head>
 <body>
 
-  <div class="card" id="login-box">
-    <h2>Accesso StudioFlow Suite</h2>
-    <p>Inserisci email e password per accedere:</p>
-    <input type="email" id="email" placeholder="Email di lavoro" />
-    <input type="password" id="password" placeholder="Password" />
-    <button id="btn-login">Accedi</button>
-    <div id="login-msg"></div>
+  <!-- SCHERMATA DI ACCESSO -->
+  <div id="login-screen" class="login-wrapper">
+    <div class="login-card">
+      <span class="login-badge">CAF • Patronato • Contabilità</span>
+      <h2 style="margin:0 0 6px 0; color:var(--navy);">StudioFlow Suite</h2>
+      <p style="margin:0 0 20px 0; font-size:14px; color:var(--muted);">
+        Accedi con le tue credenziali operatore collegate a <strong>studioflow-db</strong>.
+      </p>
+      <div style="margin-bottom:12px;">
+        <label for="login-email">Email operatore</label>
+        <input type="email" id="login-email" placeholder="nome@studio.it" />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" placeholder="Inserisci password" />
+      </div>
+      <button id="btn-login" class="btn" style="width:100%;">Entra nella Suite</button>
+      <div id="login-msg"></div>
+    </div>
   </div>
 
-  <div class="card" id="app-box" style="display:none;">
-    <div class="topbar">
-      <h2>Gestione Pratiche</h2>
-      <button id="btn-logout" class="btn-sec">Esci</button>
-    </div>
-    <input type="text" id="cliente" placeholder="Nome cliente" />
-    <input type="text" id="servizio" placeholder="Servizio / pratica" />
-    <input type="text" id="note" placeholder="Note" />
-    <button id="btn-salva">Salva Pratica</button>
-    <div id="app-msg"></div>
+  <!-- INTERFACCIA GESTIONALE COMPLETA -->
+  <div id="app-screen" class="app-shell" style="display:none;">
+    <aside class="sidebar">
+      <div>
+        <div class="brand-box">
+          <div class="brand-title">StudioFlow Suite</div>
+          <div class="brand-sub">CAF • Patronato • Contabilità</div>
+        </div>
+        <nav class="nav-list">
+          <button class="nav-item active" data-target="sec-dashboard">Panoramica</button>
+          <button class="nav-item" data-target="sec-pratiche">Pratiche CAF &amp; Studio</button>
+          <button class="nav-item" data-target="sec-clienti">Anagrafica Clienti</button>
+          <button class="nav-item" data-target="sec-fatture">Fatturazione &amp; Preventivi</button>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-pill" id="user-email-label">Operatore connesso</div>
+        <button id="btn-logout" class="btn btn-outline btn-sm">Esci dall'account</button>
+      </div>
+    </aside>
 
-    <h3>Elenco Pratiche</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>Cliente</th>
-          <th>Servizio</th>
-          <th>Note</th>
-        </tr>
-      </thead>
-      <tbody id="lista-pratiche"></tbody>
-    </table>
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title" id="topbar-title">Panoramica Operativa</h1>
+          <p class="page-desc" id="topbar-desc">Quadro generale di pratiche, anagrafiche clienti e situazione contabile.</p>
+        </div>
+        <span class="badge b-teal" id="db-status-badge">Database studioflow-db attivo</span>
+      </header>
+
+      <main class="content">
+
+        <!-- 1. SEZIONE PANORAMICA -->
+        <section id="sec-dashboard" class="section active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Pratiche Totali</div>
+              <div class="kpi-value" id="kpi-pratiche-tot">0</div>
+              <div class="kpi-sub">CAF, Patronato e Amministrazione</div>
+            </div>
+            <div class="kpi-card gold">
+              <div class="kpi-label">Pratiche Aperte / In Lavorazione</div>
+              <div class="kpi-value" id="kpi-pratiche-aperte">0</div>
+              <div class="kpi-sub">Da completare o inviare</div>
+            </div>
+            <div class="kpi-card teal">
+              <div class="kpi-label">Clienti in Anagrafica</div>
+              <div class="kpi-value" id="kpi-clienti-tot">0</div>
+              <div class="kpi-sub">Privati, Ditte e Società</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Incassato / Fatturato</div>
+              <div class="kpi-value" id="kpi-fatture-tot">€ 0,00</div>
+              <div class="kpi-sub" id="kpi-fatture-sub">Preventivi e ricevute attive</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Ultime Pratiche Inserite</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cliente</th>
+                    <th>Area / Servizio</th>
+                    <th>Stato</th>
+                    <th>Scadenza</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-recent-pratiche"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. SEZIONE PRATICHE CAF & PATRONATO -->
+        <section id="sec-pratiche" class="section">
+          <div class="card">
+            <h3>Nuova Pratica CAF, Patronato o Contabilità</h3>
+            <div class="form-grid">
+              <div>
+                <label for="p-cliente">Cliente / Assistito</label>
+                <input type="text" id="p-cliente" list="clienti-datalist" placeholder="Nome e Cognome o Ragione Sociale" />
+                <datalist id="clienti-datalist"></datalist>
+              </div>
+              <div>
+                <label for="p-area">Area Operativa</label>
+                <select id="p-area">
+                  <option value="CAF / Fiscale">CAF / Fiscale (ISEE, 730, RED)</option>
+                  <option value="Patronato">Patronato (NASpI, Pensioni, Invalidità)</option>
+                  <option value="Contabilità">Contabilità &amp; Bilanci</option>
+                  <option value="Pratiche Amministrative">Pratiche Amministrative / Camerali</option>
+                </select>
+              </div>
+              <div>
+                <label for="p-servizio">Tipologia Pratica</label>
+                <input type="text" id="p-servizio" placeholder="Es. DSU ISEE 2026, Domanda NASpI, Apertura P.IVA" />
+              </div>
+              <div>
+                <label for="p-stato">Stato Lavorazione</label>
+                <select id="p-stato">
+                  <option value="Aperta">Aperta</option>
+                  <option value="In lavorazione">In lavorazione</option>
+                  <option value="In attesa documenti">In attesa documenti</option>
+                  <option value="Chiusa">Chiusa / Trasmessa</option>
+                </select>
+              </div>
+              <div>
+                <label for="p-scadenza">Scadenza / Appuntamento</label>
+                <input type="date" id="p-scadenza" />
+              </div>
+            </div>
+            <div style="margin-bottom:14px;">
+              <label for="p-note">Note e Documentazione</label>
+              <input type="text" id="p-note" placeholder="Protocollo INPS/AdE, documenti mancanti, delega SPID..." />
+            </div>
+            <button id="btn-salva-pratica" class="btn">Salva Pratica</button>
+            <div id="msg-pratiche"></div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <h3 style="margin:0;">Registro Pratiche</h3>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <select id="filtro-stato-pratica" style="width:auto;">
+                  <option value="">Tutti gli stati</option>
+                  <option value="Aperta">Aperta</option>
+                  <option value="In lavorazione">In lavorazione</option>
+                  <option value="In attesa documenti">In attesa documenti</option>
+                  <option value="Chiusa">Chiusa</option>
+                </select>
+                <input type="search" id="filtro-pratiche" placeholder="Cerca cliente, pratica o protocollo..." style="width:260px;" />
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cliente</th>
+                    <th>Area</th>
+                    <th>Pratica</th>
+                    <th>Stato</th>
+                    <th>Scadenza</th>
+                    <th>Note</th>
+                    <th>Azione</th>
+                  </tr>
+                </thead>
+                <tbody id="tabella-pratiche"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. SEZIONE ANAGRAFICA CLIENTI -->
+        <section id="sec-clienti" class="section">
+          <div class="card">
+            <h3>Nuova Scheda Cliente / Assistito</h3>
+            <div class="form-grid">
+              <div>
+                <label for="c-nome">Nome e Cognome / Ragione Sociale</label>
+                <input type="text" id="c-nome" placeholder="Es. Mario Rossi / Edilizia Toscana Srl" />
+              </div>
+              <div>
+                <label for="c-tipo">Tipologia Soggetto</label>
+                <select id="c-tipo">
+                  <option value="Privato / Assistito CAF">Privato / Assistito CAF</option>
+                  <option value="Ditta Individuale / P.IVA">Ditta Individuale / P.IVA</option>
+                  <option value="Società">Società (Srl / Sas / Snc)</option>
+                  <option value="Ente / Associazione">Ente / Associazione</option>
+                </select>
+              </div>
+              <div>
+                <label for="c-cf">Codice Fiscale / Partita IVA</label>
+                <input type="text" id="c-cf" placeholder="RSSMRA80A01D612K" style="text-transform:uppercase;" />
+              </div>
+              <div>
+                <label for="c-telefono">Telefono / WhatsApp</label>
+                <input type="text" id="c-telefono" placeholder="333 1234567" />
+              </div>
+              <div>
+                <label for="c-email">Email / PEC</label>
+                <input type="email" id="c-email" placeholder="cliente@email.it" />
+              </div>
+            </div>
+            <div style="margin-bottom:14px;">
+              <label for="c-note">Note Anagrafiche (Delega, Regime Contabile, Residenza)</label>
+              <input type="text" id="c-note" placeholder="Es. Regime forfettario, delega ISEE firmata..." />
+            </div>
+            <button id="btn-salva-cliente" class="btn btn-navy">Aggiungi Cliente</button>
+            <div id="msg-clienti"></div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <h3 style="margin:0;">Elenco Clienti Registrati</h3>
+              <input type="search" id="filtro-clienti" placeholder="Cerca per nome, CF/P.IVA o telefono..." style="width:280px;" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cliente / Ragione Sociale</th>
+                    <th>Tipologia</th>
+                    <th>CF / P.IVA</th>
+                    <th>Telefono</th>
+                    <th>Email / PEC</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+                <tbody id="tabella-clienti"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. SEZIONE FATTURAZIONE & PREVENTIVI -->
+        <section id="sec-fatture" class="section">
+          <div class="card">
+            <h3>Nuovo Preventivo, Ricevuta CAF o Fattura</h3>
+            <div class="form-grid">
+              <div>
+                <label for="f-numero">Numero Documento</label>
+                <input type="text" id="f-numero" placeholder="Es. PREV-01/2026 o FATT-12/2026" />
+              </div>
+              <div>
+                <label for="f-tipo">Tipo Documento</label>
+                <select id="f-tipo">
+                  <option value="Preventivo">Preventivo</option>
+                  <option value="Ricevuta CAF">Ricevuta CAF / Pratica</option>
+                  <option value="Fattura Consulenza">Fattura Consulenza / Contabilità</option>
+                  <option value="Proforma">Avviso di Parcella / Proforma</option>
+                </select>
+              </div>
+              <div>
+                <label for="f-cliente">Cliente</label>
+                <input type="text" id="f-cliente" list="clienti-datalist" placeholder="Seleziona o scrivi cliente" />
+              </div>
+              <div>
+                <label for="f-importo">Importo Totale (€)</label>
+                <input type="number" id="f-importo" step="0.01" min="0" placeholder="0.00" />
+              </div>
+              <div>
+                <label for="f-stato">Stato Pagamento</label>
+                <select id="f-stato">
+                  <option value="In attesa">In attesa / Da approvare</option>
+                  <option value="Pagato">Pagato / Incassato</option>
+                  <option value="Scaduto">Scaduto / Sollecito</option>
+                </select>
+              </div>
+              <div>
+                <label for="f-data">Data Documento</label>
+                <input type="date" id="f-data" />
+              </div>
+            </div>
+            <div style="margin-bottom:14px;">
+              <label for="f-descrizione">Causale / Prestazione</label>
+              <input type="text" id="f-descrizione" placeholder="Es. Consulenza apertura attività, Tenuta contabilità trimestrale..." />
+            </div>
+            <button id="btn-salva-fattura" class="btn">Registra Documento</button>
+            <div id="msg-fatture"></div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <h3 style="margin:0;">Archivio Fatturazione &amp; Preventivi</h3>
+              <input type="search" id="filtro-fatture" placeholder="Cerca numero, cliente o causale..." style="width:280px;" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>N° Doc</th>
+                    <th>Tipo</th>
+                    <th>Cliente</th>
+                    <th>Causale</th>
+                    <th>Data</th>
+                    <th>Importo</th>
+                    <th>Stato</th>
+                    <th>Azione</th>
+                  </tr>
+                </thead>
+                <tbody id="tabella-fatture"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
   </div>
 
   <script>
     const SUPABASE_URL = "https://mgmhzlmufllxriithtth.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_jXQVt0X8Av8E6qe_9xBxfQ_Jw1qwm1O";
-
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const loginBox = document.getElementById("login-box");
-    const appBox = document.getElementById("app-box");
-    const loginMsg = document.getElementById("login-msg");
-    const appMsg = document.getElementById("app-msg");
-    const listaPratiche = document.getElementById("lista-pratiche");
+    let praticheData = [];
+    let clientiData = [];
+    let fattureData = [];
 
-    function mostraMessaggio(el, testo, ok = true) {
-      el.innerHTML = `<div class="msg ${ok ? "ok" : "err"}">${testo}</div>`;
+    const pageHeaders = {
+      "sec-dashboard": ["Panoramica Operativa", "Quadro generale di pratiche CAF/Patronato, clienti e situazione contabile."],
+      "sec-pratiche": ["Pratiche CAF, Patronato & Studio", "Gestione completa delle lavorazioni, scadenze e stati avanzamento."],
+      "sec-clienti": ["Anagrafica Clienti & Assistiti", "Archivio centrale con Codici Fiscali, Partite IVA, contatti e deleghe."],
+      "sec-fatture": ["Fatturazione, Ricevute & Preventivi", "Controllo preventivi emessi, ricevute CAF e fatture incassate."]
+    };
+
+    function showMsg(id, text, ok = true) {
+      document.getElementById(id).innerHTML = `<div class="msg ${ok ? "ok" : "err"}">${text}</div>`;
     }
 
-    async function caricaPratiche() {
-      const { data, error } = await sb
-        .from("Pratiche")
-        .select("*")
-        .order("created_at", { ascending: false });
+    function formatEuro(val) {
+      const n = parseFloat(val) || 0;
+      return n.toLocaleString("it-IT", { style: "currency", currency: "EUR" });
+    }
 
-      if (error) {
-        mostraMessaggio(appMsg, "Errore caricamento: " + error.message, false);
-        return;
-      }
-
-      listaPratiche.innerHTML = "";
-      (data || []).forEach((item) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${item.cliente || ""}</td>
-          <td>${item.servizio || ""}</td>
-          <td>${item.note || ""}</td>
-        `;
-        listaPratiche.appendChild(tr);
+    // NAVIGAZIONE SIDEBAR
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.target;
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        document.getElementById(target).classList.add("active");
+        const [title, desc] = pageHeaders[target] || ["StudioFlow Suite", ""];
+        document.getElementById("topbar-title").textContent = title;
+        document.getElementById("topbar-desc").textContent = desc;
       });
-    }
+    });
 
+    // AUTENTICAZIONE
     document.getElementById("btn-login").addEventListener("click", async () => {
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
       if (!email || !password) {
-        mostraMessaggio(loginMsg, "Inserisci sia email che password.", false);
+        showMsg("login-msg", "Inserisci email e password.", false);
         return;
       }
-
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) {
-        mostraMessaggio(loginMsg, "Errore di accesso: " + error.message, false);
+        showMsg("login-msg", "Accesso non riuscito: " + error.message, false);
       } else {
-        loginMsg.innerHTML = "";
+        document.getElementById("login-msg").innerHTML = "";
       }
     });
 
@@ -117,36 +702,306 @@
       await sb.auth.signOut();
     });
 
-    document.getElementById("btn-salva").addEventListener("click", async () => {
-      const cliente = document.getElementById("cliente").value.trim();
-      const servizio = document.getElementById("servizio").value.trim();
-      const note = document.getElementById("note").value.trim();
+    // CARICAMENTO DATI
+    async function loadAllData() {
+      await Promise.all([loadPratiche(), loadClienti(), loadFatture()]);
+      updateDashboard();
+    }
+
+    async function loadPratiche() {
+      let res = await sb.from("Pratiche").select("*").order("created_at", { ascending: false });
+      if (res.error) {
+        res = await sb.from("Pratiche").select("*");
+      }
+      praticheData = res.data || [];
+      renderPratiche();
+    }
+
+    async function loadClienti() {
+      const res = await sb.from("Clienti").select("*").order("created_at", { ascending: false });
+      if (!res.error) {
+        clientiData = res.data || [];
+        localStorage.setItem("sf_clienti_backup", JSON.stringify(clientiData));
+      } else {
+        clientiData = JSON.parse(localStorage.getItem("sf_clienti_backup") || "[]");
+      }
+      renderClienti();
+      updateClientiDatalist();
+    }
+
+    async function loadFatture() {
+      const res = await sb.from("Fatture").select("*").order("created_at", { ascending: false });
+      if (!res.error) {
+        fattureData = res.data || [];
+        localStorage.setItem("sf_fatture_backup", JSON.stringify(fattureData));
+      } else {
+        fattureData = JSON.parse(localStorage.getItem("sf_fatture_backup") || "[]");
+      }
+      renderFatture();
+    }
+
+    function updateClientiDatalist() {
+      const dl = document.getElementById("clienti-datalist");
+      dl.innerHTML = "";
+      clientiData.forEach(c => {
+        if (c.nome) {
+          const opt = document.createElement("option");
+          opt.value = c.nome;
+          dl.appendChild(opt);
+        }
+      });
+    }
+
+    function updateDashboard() {
+      document.getElementById("kpi-pratiche-tot").textContent = praticheData.length;
+      const aperte = praticheData.filter(p => !(p.stato || "").toLowerCase().includes("chius")).length;
+      document.getElementById("kpi-pratiche-aperte").textContent = aperte;
+      document.getElementById("kpi-clienti-tot").textContent = clientiData.length;
+
+      const incassato = fattureData
+        .filter(f => (f.stato || "").toLowerCase() === "pagato")
+        .reduce((acc, f) => acc + (parseFloat(f.importo) || 0), 0);
+      const totaleDoc = fattureData.reduce((acc, f) => acc + (parseFloat(f.importo) || 0), 0);
+      document.getElementById("kpi-fatture-tot").textContent = formatEuro(incassato);
+      document.getElementById("kpi-fatture-sub").textContent = `Totale emesso/preventivato: ${formatEuro(totaleDoc)}`;
+
+      const dashBody = document.getElementById("dash-recent-pratiche");
+      dashBody.innerHTML = "";
+      praticheData.slice(0, 6).forEach(p => {
+        const stato = p.stato || "Aperta";
+        const badgeCls = stato.toLowerCase().includes("chius") ? "b-green" : "b-gold";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${p.cliente || "-"}</strong></td>
+          <td>${p.area ? `<span class="badge b-blue">${p.area}</span> ` : ""}${p.servizio || ""}</td>
+          <td><span class="badge ${badgeCls}">${stato}</span></td>
+          <td>${p.scadenza || "-"}</td>
+          <td>${p.note || ""}</td>
+        `;
+        dashBody.appendChild(tr);
+      });
+    }
+
+    // RENDER & SALVATAGGIO PRATICHE
+    function renderPratiche() {
+      const q = (document.getElementById("filtro-pratiche").value || "").toLowerCase().trim();
+      const stFilter = document.getElementById("filtro-stato-pratica").value;
+      const tbody = document.getElementById("tabella-pratiche");
+      tbody.innerHTML = "";
+
+      const rows = praticheData.filter(p => {
+        const matchQ = !q || [p.cliente, p.area, p.servizio, p.note].some(v => (v || "").toLowerCase().includes(q));
+        const matchS = !stFilter || (p.stato || "Aperta") === stFilter;
+        return matchQ && matchS;
+      });
+
+      rows.forEach(p => {
+        const stato = p.stato || "Aperta";
+        const isChiusa = stato.toLowerCase().includes("chius");
+        const nextStato = isChiusa ? "Aperta" : "Chiusa";
+        const badgeCls = isChiusa ? "b-green" : (stato.includes("attesa") ? "b-red" : "b-gold");
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${p.cliente || "-"}</strong></td>
+          <td><span class="badge b-blue">${p.area || "CAF / Studio"}</span></td>
+          <td>${p.servizio || "-"}</td>
+          <td><span class="badge ${badgeCls}">${stato}</span></td>
+          <td>${p.scadenza || "-"}</td>
+          <td>${p.note || ""}</td>
+          <td><button class="btn btn-navy btn-sm">${isChiusa ? "Riapri" : "Chiudi"}</button></td>
+        `;
+        const btn = tr.querySelector("button");
+        if (!p.id) {
+          btn.disabled = true;
+          btn.style.opacity = "0.5";
+        } else {
+          btn.addEventListener("click", async () => {
+            const { error } = await sb.from("Pratiche").update({ stato: nextStato }).eq("id", p.id);
+            if (error) {
+              showMsg("msg-pratiche", "Per aggiornare lo stato aggiungi la colonna 'stato' nella tabella Pratiche su Supabase.", false);
+            } else {
+              loadAllData();
+            }
+          });
+        }
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("filtro-pratiche").addEventListener("input", renderPratiche);
+    document.getElementById("filtro-stato-pratica").addEventListener("change", renderPratiche);
+
+    document.getElementById("btn-salva-pratica").addEventListener("click", async () => {
+      const cliente = document.getElementById("p-cliente").value.trim();
+      const area = document.getElementById("p-area").value;
+      const servizio = document.getElementById("p-servizio").value.trim();
+      const stato = document.getElementById("p-stato").value;
+      const scadenza = document.getElementById("p-scadenza").value || null;
+      const note = document.getElementById("p-note").value.trim();
 
       if (!cliente && !servizio) {
-        mostraMessaggio(appMsg, "Compila almeno Cliente o Servizio.", false);
+        showMsg("msg-pratiche", "Inserisci almeno il Cliente o la Tipologia di Pratica.", false);
         return;
       }
 
-      const { error } = await sb.from("Pratiche").insert([{ cliente, servizio, note }]);
+      let { error } = await sb.from("Pratiche").insert([{ cliente, area, servizio, stato, scadenza, note }]);
       if (error) {
-        mostraMessaggio(appMsg, "Errore salvataggio: " + error.message, false);
+        const fallback = await sb.from("Pratiche").insert([{ cliente, servizio: `[${area}] ${servizio}`, note }]);
+        error = fallback.error;
+      }
+
+      if (error) {
+        showMsg("msg-pratiche", "Errore salvataggio pratica: " + error.message, false);
       } else {
-        mostraMessaggio(appMsg, "Pratica salvata correttamente!");
-        document.getElementById("cliente").value = "";
-        document.getElementById("servizio").value = "";
-        document.getElementById("note").value = "";
-        caricaPratiche();
+        showMsg("msg-pratiche", "Pratica salvata correttamente su studioflow-db!");
+        document.getElementById("p-cliente").value = "";
+        document.getElementById("p-servizio").value = "";
+        document.getElementById("p-scadenza").value = "";
+        document.getElementById("p-note").value = "";
+        loadAllData();
       }
     });
 
+    // RENDER & SALVATAGGIO CLIENTI
+    function renderClienti() {
+      const q = (document.getElementById("filtro-clienti").value || "").toLowerCase().trim();
+      const tbody = document.getElementById("tabella-clienti");
+      tbody.innerHTML = "";
+
+      const rows = clientiData.filter(c =>
+        !q || [c.nome, c.tipologia, c.codice_fiscale, c.telefono, c.email, c.note].some(v => (v || "").toLowerCase().includes(q))
+      );
+
+      rows.forEach(c => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${c.nome || "-"}</strong></td>
+          <td><span class="badge b-teal">${c.tipologia || "Privato"}</span></td>
+          <td>${c.codice_fiscale || "-"}</td>
+          <td>${c.telefono || "-"}</td>
+          <td>${c.email || "-"}</td>
+          <td>${c.note || ""}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("filtro-clienti").addEventListener("input", renderClienti);
+
+    document.getElementById("btn-salva-cliente").addEventListener("click", async () => {
+      const nome = document.getElementById("c-nome").value.trim();
+      const tipologia = document.getElementById("c-tipo").value;
+      const codice_fiscale = document.getElementById("c-cf").value.trim().toUpperCase();
+      const telefono = document.getElementById("c-telefono").value.trim();
+      const email = document.getElementById("c-email").value.trim();
+      const note = document.getElementById("c-note").value.trim();
+
+      if (!nome) {
+        showMsg("msg-clienti", "Inserisci Nome e Cognome o Ragione Sociale del cliente.", false);
+        return;
+      }
+
+      const record = { nome, tipologia, codice_fiscale, telefono, email, note };
+      const { error } = await sb.from("Clienti").insert([record]);
+
+      if (error) {
+        clientiData.unshift({ ...record, created_at: new Date().toISOString() });
+        localStorage.setItem("sf_clienti_backup", JSON.stringify(clientiData));
+        renderClienti();
+        updateClientiDatalist();
+        updateDashboard();
+        showMsg("msg-clienti", "Cliente salvato localmente! Per sincronizzarlo sul cloud crea la tabella 'Clienti' su Supabase (vedi guida).", true);
+      } else {
+        showMsg("msg-clienti", "Cliente salvato nell'anagrafica cloud studioflow-db!");
+        loadAllData();
+      }
+
+      ["c-nome", "c-cf", "c-telefono", "c-email", "c-note"].forEach(id => document.getElementById(id).value = "");
+    });
+
+    // RENDER & SALVATAGGIO FATTURE / PREVENTIVI
+    function renderFatture() {
+      const q = (document.getElementById("filtro-fatture").value || "").toLowerCase().trim();
+      const tbody = document.getElementById("tabella-fatture");
+      tbody.innerHTML = "";
+
+      const rows = fattureData.filter(f =>
+        !q || [f.numero, f.tipo, f.cliente, f.descrizione, f.stato].some(v => (v || "").toLowerCase().includes(q))
+      );
+
+      rows.forEach((f, idx) => {
+        const st = f.stato || "In attesa";
+        const badgeCls = st === "Pagato" ? "b-green" : (st === "Scaduto" ? "b-red" : "b-gold");
+        const nextStato = st === "Pagato" ? "In attesa" : "Pagato";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${f.numero || "-"}</strong></td>
+          <td><span class="badge b-blue">${f.tipo || "Documento"}</span></td>
+          <td>${f.cliente || "-"}</td>
+          <td>${f.descrizione || "-"}</td>
+          <td>${f.data_doc || "-"}</td>
+          <td><strong>${formatEuro(f.importo)}</strong></td>
+          <td><span class="badge ${badgeCls}">${st}</span></td>
+          <td><button class="btn btn-sm">${st === "Pagato" ? "Segna Da Incassare" : "Segna Pagato"}</button></td>
+        `;
+        tr.querySelector("button").addEventListener("click", async () => {
+          if (f.id) {
+            await sb.from("Fatture").update({ stato: nextStato }).eq("id", f.id);
+            loadAllData();
+          } else {
+            fattureData[idx].stato = nextStato;
+            localStorage.setItem("sf_fatture_backup", JSON.stringify(fattureData));
+            renderFatture();
+            updateDashboard();
+          }
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("filtro-fatture").addEventListener("input", renderFatture);
+
+    document.getElementById("btn-salva-fattura").addEventListener("click", async () => {
+      const numero = document.getElementById("f-numero").value.trim();
+      const tipo = document.getElementById("f-tipo").value;
+      const cliente = document.getElementById("f-cliente").value.trim();
+      const importo = parseFloat(document.getElementById("f-importo").value) || 0;
+      const stato = document.getElementById("f-stato").value;
+      const data_doc = document.getElementById("f-data").value || null;
+      const descrizione = document.getElementById("f-descrizione").value.trim();
+
+      if (!cliente && !numero) {
+        showMsg("msg-fatture", "Inserisci almeno il Numero Documento o il Cliente.", false);
+        return;
+      }
+
+      const record = { numero, tipo, cliente, importo, stato, data_doc, descrizione };
+      const { error } = await sb.from("Fatture").insert([record]);
+
+      if (error) {
+        fattureData.unshift({ ...record, created_at: new Date().toISOString() });
+        localStorage.setItem("sf_fatture_backup", JSON.stringify(fattureData));
+        renderFatture();
+        updateDashboard();
+        showMsg("msg-fatture", "Documento registrato localmente! Per sincronizzarlo sul cloud crea la tabella 'Fatture' su Supabase (vedi guida).", true);
+      } else {
+        showMsg("msg-fatture", "Documento registrato su studioflow-db!");
+        loadAllData();
+      }
+
+      ["f-numero", "f-cliente", "f-importo", "f-data", "f-descrizione"].forEach(id => document.getElementById(id).value = "");
+    });
+
+    // GESTIONE SESSIONE
     sb.auth.onAuthStateChange((_event, session) => {
       if (session) {
-        loginBox.style.display = "none";
-        appBox.style.display = "block";
-        caricaPratiche();
+        document.getElementById("login-screen").style.display = "none";
+        document.getElementById("app-screen").style.display = "flex";
+        document.getElementById("user-email-label").textContent = session.user?.email || "Operatore connesso";
+        loadAllData();
       } else {
-        loginBox.style.display = "block";
-        appBox.style.display = "none";
+        document.getElementById("login-screen").style.display = "flex";
+        document.getElementById("app-screen").style.display = "none";
       }
     });
   </script>
