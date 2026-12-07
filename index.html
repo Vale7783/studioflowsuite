@@ -59,6 +59,45 @@
       { id: "Civis Hub", label: "Civis Hub" }
     ];
 
+    const MANDATI_PER_ENTE = {
+      "FAPI (Cod. A9)": {
+        titolo: "MANDATO DI RAPPRESENTANZA, DELEGA SINDACALE A9 FAPI E ASSUNZIONE DI RESPONSABILITÀ",
+        oggettoDefault: "Assistenza previdenziale, domande pensionistiche / prestazioni e conferimento delega sindacale FAPI (Cod. A9)",
+        clausolaSpecifica:
+          "Il/La sottoscritto/a conferisce mandato di rappresentanza e tutela all'ente FAPI (con eventuale adesione / delega sindacale Cod. A9 ove indicata), autorizzando l'operatore abilitato alla consultazione della posizione contributiva e all'inoltro telematico delle istanze agli Enti previdenziali competenti."
+      },
+      "CAF FAPI": {
+        titolo: "MANDATO DI ASSISTENZA FISCALE (CAF FAPI) E DICHIARAZIONE DI RESPONSABILITÀ",
+        oggettoDefault: "Elaborazione e trasmissione telematica dichiarazioni / attestazioni fiscali (730, Redditi, DSU/ISEE, IMU)",
+        clausolaSpecifica:
+          "Il/La sottoscritto/a conferisce incarico a CAF FAPI per l'elaborazione e l'invio telematico delle dichiarazioni/attestazioni fiscali richieste sulla base esclusiva delle ricevute, certificazioni, composizione nucleo e dati reddituali/patrimoniali dichiarati e consegnati dal dichiarante."
+      },
+      "Conalpe": {
+        titolo: "MANDATO DI ASSISTENZA SINDACALE, LAVORO E VERTENZE (CONALPE) E MANLEVA",
+        oggettoDefault: "Assistenza sindacale, verifica rapporti/buste di lavoro, conciliazione o tutela lavorativa Conalpe",
+        clausolaSpecifica:
+          "Il/La sottoscritto/a conferisce mandato a Conalpe per l'assistenza e la tutela sindacale/lavorativa, attestando l'integrità e veridicità di contratti, buste paga, comunicazioni e circostanze di fatto riferite all'operatore."
+      },
+      "ENAC": {
+        titolo: "MANDATO DI PATROCINIO, ASSISTENZA CITTADINO (ENAC) E ASSUNZIONE DI RESPONSABILITÀ",
+        oggettoDefault: "Pratica di patrocinio e assistenza previdenziale / socio-assistenziale ENAC",
+        clausolaSpecifica:
+          "Il/La sottoscritto/a conferisce mandato di patrocinio e assistenza a ENAC per la trattazione e la presentazione delle istanze previdenziali/assistenziali indicate, assumendo piena responsabilità sui dati e certificati forniti."
+      },
+      "Centroservizi Italia": {
+        titolo: "MANDATO MULTISERVIZI, PRATICHE AMMINISTRATIVE (CENTROSERVIZI ITALIA) E RESPONSABILITÀ",
+        oggettoDefault: "Gestione pratica multiservizi, istanza amministrativa o consulenza operativa Centroservizi Italia",
+        clausolaSpecifica:
+          "Il/La sottoscritto/a conferisce incarico a Centroservizi Italia per l'espletamento della pratica amministrativa/multiservizi indicata, dichiarando esatti e completi tutti i dati, le deleghe e i documenti trasmessi."
+      },
+      "Civis Hub": {
+        titolo: "MANDATO CONTABILE, AMMINISTRATIVO E SOCIETARIO (CIVIS HUB) E RESPONSABILITÀ",
+        oggettoDefault: "Adempimenti contabili, fiscali, camerali o gestionali d'impresa / studio Civis Hub",
+        clausolaSpecifica:
+          "Il/La sottoscritto/a (in proprio o in qualità di legale rappresentante) conferisce incarico a Civis Hub per gli adempimenti contabili/amministrativi richiesti, assumendo esclusiva responsabilità sulla veridicità, completezza e tempestiva consegna di fatture, scritture, estratti e dati aziendali."
+      }
+    };
+
     const SEDI_FAPI = [
       "Firenze (Toscana • 3000)",
       "Brindisi (Puglia • 1600)",
@@ -99,7 +138,7 @@
       return mappa;
     };
 
-    const CODICI_INPS = [
+    const CODICI_INPS_BASE = [
       { tipo: "Sindacato", codice: "A9", descrizione: "Codice Sindacale / Delega FAPI A9" },
       { tipo: "Categoria Pensione", codice: "VO", descrizione: "Pensione di Vecchiaia Ordinaria" },
       { tipo: "Categoria Pensione", codice: "SO", descrizione: "Pensione ai Superstiti / Reversibilità" },
@@ -173,6 +212,70 @@
       }
     ];
 
+    const AGGIORNAMENTI_PREVIDO_INIZIALI = [
+      {
+        id: "NORM-2026-01",
+        data: "2026-11-15",
+        fonte: "INPS / Normativa Previdenziale Vigente",
+        titolo: "Verifica requisiti, adeguamento speranze di vita e compatibilità cumulo/prestazioni",
+        impatto: "Controllare sempre estratto conto certificato, contribuzione estero/gestioni speciali e scadenze di revisione sanitaria."
+      },
+      {
+        id: "NORM-2026-02",
+        data: "2026-12-01",
+        fonte: "Prassi Previdenziale & Patronato",
+        titolo: "Assegno ordinario di invalidità (IO) e pensione di inabilità: monitoraggio revisione triennale/quinquennale",
+        impatto: "Pianificare verifica documentale preventiva (almeno 6 mesi prima della scadenza) e valutare eventuale trasformazione al compimento dell'età di vecchiaia."
+      }
+    ];
+
+    const AREE_CONTABILITA_GB = [
+      "Prima Nota",
+      "Calcolo & Liquidazione IVA",
+      "Riconciliazioni Bancarie",
+      "Modelli Dichiarativi",
+      "Bilancio & Principi Contabili"
+    ];
+
+    const RUOLI_ASSISTENTE = [
+      "Commercialista",
+      "Consulente del Lavoro",
+      "Sindacalista",
+      "Operatore CAF & Patronato"
+    ];
+
+    const ATTIVITA_PROMPT_ASSISTENTE = [
+      "Checklist per dichiarativi",
+      "Informative per i clienti",
+      "Lettere e comunicazioni formali",
+      "Analisi di bilancio",
+      "Modelli Excel e Word",
+      "Sintesi di normativa e prassi"
+    ];
+
+    const RIFERIMENTI_NORMATIVI_PRASSI = [
+      {
+        ente: "Legge 132/2025 (IA & Professioni)",
+        atto: "Principi di trasparenza, supervisione umana e responsabilità professionale",
+        sintesi: "L'IA supporta istruttoria, bozze, analisi e checklist, ma la decisione finale, il controllo normativo e la sottoscrizione restano sempre in capo al professionista o all'operatore abilitato."
+      },
+      {
+        ente: "Agenzia delle Entrate",
+        atto: "Circolari, Risoluzioni, Risposte a interpello e Provvedimenti direttoriali",
+        sintesi: "Verifica adempimenti fiscali, IVA, crediti d'imposta, regimi dichiarativi, visto di conformità/asseverazioni e termini di versamento."
+      },
+      {
+        ente: "INPS & Ispettorato / Lavoro",
+        atto: "Circolari, Messaggi INPS, Note operative e prassi sul lavoro/previdenza",
+        sintesi: "Verifica requisiti contributivi, prestazioni previdenziali/assistenziali, deleghe, regolarità contributiva e tutele del rapporto di lavoro."
+      },
+      {
+        ente: "OIC & Principi Contabili",
+        atto: "Principi contabili nazionali (OIC 11, OIC 12, OIC 15, OIC 16, OIC 19, OIC 24, OIC 29, ecc.) e Codice Civile",
+        sintesi: "Criteri di rilevazione, competenza economica, valutazione poste di bilancio, fondi rischi e oneri, riconciliazioni e nota integrativa."
+      }
+    ];
+
     const escapeHtml = (str = "") =>
       String(str)
         .replace(/&/g, "&amp;")
@@ -235,7 +338,90 @@
         note: ""
       });
 
-      const [scritture, setScritture] = useState(() => JSON.parse(localStorage.getItem("fapi_a9_v3_scritture")) || []);
+      const [scrittureContabilitaGb, setScrittureContabilitaGb] = useState(() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem("fapi_a9_v7_contabilita_gb"));
+          if (Array.isArray(saved)) return saved;
+          const legacy = JSON.parse(localStorage.getItem("fapi_a9_v3_scritture"));
+          if (Array.isArray(legacy) && legacy.length) {
+            return legacy.map(s => ({
+              ...s,
+              areaGb: s.areaGb || "Prima Nota",
+              statoRiconciliazione: s.statoRiconciliazione || "Verificata"
+            }));
+          }
+        } catch (e) {}
+        return [];
+      });
+      const [areaGbAttiva, setAreaGbAttiva] = useState("TUTTE");
+      const [gestionaleContabileTipo, setGestionaleContabileTipo] = useState("Modulo Contabilità & Bilancio (Stile GB Software / TeamSystem)");
+      const [ivaInput, setIvaInput] = useState({ imponibileVendite: 0, ivaVendite: 0, imponibileAcquisti: 0, ivaAcquisti: 0, creditoPrecedente: 0 });
+      const [nuovaScritturaGb, setNuovaScritturaGb] = useState({
+        data: "2026-12-07",
+        areaGb: "Prima Nota",
+        ente: "Civis Hub",
+        tipo: "Entrata",
+        descrizione: "",
+        importo: 0,
+        statoRiconciliazione: "Da riconciliare"
+      });
+
+      const [filtroEnteNazionale, setFiltroEnteNazionale] = useState("TUTTI");
+      const [nuovaPraticaNazionale, setNuovaPraticaNazionale] = useState({
+        cliente: "",
+        cf: "",
+        ente: "FAPI (Cod. A9)",
+        sedeOrigine: "Firenze (Toscana • 3000)",
+        sedeDestinazione: "Roma Centro (Lazio • 5800)",
+        servizio: "Pratica Inter-Sede / Coordinamento Nazionale",
+        stato: "In lavorazione",
+        importo: 0
+      });
+
+      const [previdoSim, setPrevidoSim] = useState({
+        cliente: "",
+        cf: "",
+        ente: "FAPI (Cod. A9)",
+        annoNascita: 1962,
+        anniContributi: 38,
+        mesiContributi: 6,
+        categoria: "VO",
+        casoParticolare: "Revisione ogni 5 anni (Invalidità / Prestazione soggetta a verifica)",
+        anniRiscatto: 4,
+        contributiEsteroAnni: 0,
+        note: ""
+      });
+      const [aggiornamentiPrevido, setAggiornamentiPrevido] = useState(() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem("fapi_a9_v7_prevido_norme"));
+          return Array.isArray(saved) && saved.length ? saved : AGGIORNAMENTI_PREVIDO_INIZIALI;
+        } catch (e) {
+          return AGGIORNAMENTI_PREVIDO_INIZIALI;
+        }
+      });
+
+      const [ruoloAssistente, setRuoloAssistente] = useState("Commercialista");
+      const [attivitaAssistente, setAttivitaAssistente] = useState("Checklist per dichiarativi");
+      const [contestoAssistente, setContestoAssistente] = useState("Soggetto / Cliente con adempimenti fiscali, previdenziali o gestionali");
+      const [normativaRiferimentoAssistente, setNormativaRiferimentoAssistente] = useState("Circolari/Risoluzioni AdE, Messaggi/Circolari INPS, Principi OIC e Legge 132/2025");
+      const [bozzaGenerataAssistente, setBozzaGenerataAssistente] = useState("");
+
+      const [codiciInps, setCodiciInps] = useState(() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem("fapi_a9_v6_codici_inps"));
+          return Array.isArray(saved) && saved.length ? saved : CODICI_INPS_BASE;
+        } catch (e) {
+          return CODICI_INPS_BASE;
+        }
+      });
+      const [filtroTipoInps, setFiltroTipoInps] = useState("TUTTI");
+      const [ricercaInps, setRicercaInps] = useState("");
+      const [nuovoCodiceInps, setNuovoCodiceInps] = useState({
+        tipo: "Sede INPS",
+        codice: "",
+        descrizione: ""
+      });
+
       const [tickets, setTickets] = useState(() => JSON.parse(localStorage.getItem("fapi_a9_v3_tickets")) || []);
       const [config, setConfig] = useState(() => {
         const saved = JSON.parse(localStorage.getItem("fapi_a9_v3_config"));
@@ -267,10 +453,6 @@
         servizio: "Domanda Pensione Vecchiaia + Delega A9 FAPI", cat: "VO", sind: "A9",
         stato: "In lavorazione", gdprOk: false, dichRespOk: false, delegaA9Ok: true,
         modalitaFirma: "Presenza", otp: "", otpVerificatoAt: "", importo: 0.00, sconto: 0.00, incassato: 0.00
-      });
-
-      const [nuovaScrittura, setNuovaScrittura] = useState({
-        data: "2026-12-07", ente: "Civis Hub", tipo: "Entrata", descrizione: "", importo: 0
       });
 
       const [selectedPraticaIdModulo, setSelectedPraticaIdModulo] = useState("");
@@ -325,7 +507,6 @@
             .single();
           if (!error && data) {
             if (Array.isArray(data.pratiche)) setPratiche(data.pratiche);
-            if (Array.isArray(data.scritture)) setScritture(data.scritture);
             if (Array.isArray(data.tickets)) setTickets(data.tickets);
           }
         };
@@ -335,31 +516,39 @@
       const persistState = async (
         nextPratiche = pratiche,
         nextMapListini = listiniPerSede,
-        nextScritture = scritture,
+        nextScrittureGb = scrittureContabilitaGb,
         nextTickets = tickets,
         nextConfig = config,
         nextLogSpid = logAccessiSpid,
-        nextRiservati = listiniRiservatiSede
+        nextRiservati = listiniRiservatiSede,
+        nextCodiciInps = codiciInps,
+        nextNormePrevido = aggiornamentiPrevido
       ) => {
         localStorage.setItem("fapi_a9_v3_pratiche", JSON.stringify(nextPratiche));
         localStorage.setItem("fapi_a9_v4_listini_per_sede", JSON.stringify(nextMapListini));
         localStorage.setItem("fapi_a9_v4_listini_riservati", JSON.stringify(nextRiservati));
-        localStorage.setItem("fapi_a9_v3_scritture", JSON.stringify(nextScritture));
+        localStorage.setItem("fapi_a9_v7_contabilita_gb", JSON.stringify(nextScrittureGb));
         localStorage.setItem("fapi_a9_v3_tickets", JSON.stringify(nextTickets));
         localStorage.setItem("fapi_a9_v3_config", JSON.stringify(nextConfig));
         localStorage.setItem("fapi_a9_v3_log_spid", JSON.stringify(nextLogSpid));
+        localStorage.setItem("fapi_a9_v6_codici_inps", JSON.stringify(nextCodiciInps));
+        localStorage.setItem("fapi_a9_v7_prevido_norme", JSON.stringify(nextNormePrevido));
 
         if (supabaseClient) {
           await supabaseClient.from("studioflow_fapi_state").upsert({
             id: nextConfig.tenantId || "fapi_nazionale_a9",
             pratiche: nextPratiche,
             listini: nextRiservati ? {} : nextMapListini,
-            scritture: nextScritture,
+            scritture: nextScrittureGb,
             tickets: nextTickets,
             updated_at: new Date().toISOString()
           });
         }
       };
+
+      const mandatoAttivo = useMemo(() => {
+        return MANDATI_PER_ENTE[moduloForm.ente] || MANDATI_PER_ENTE["FAPI (Cod. A9)"];
+      }, [moduloForm.ente]);
 
       const salvaDocumentiLocali = (nextDocs) => {
         setDocumentiArchivio(nextDocs);
@@ -444,6 +633,8 @@
       };
 
       const scaricaModuloFirmaAMano = (praticaObj = null) => {
+        const enteScelto = praticaObj?.ente || moduloForm.ente || enteSelezionato;
+        const specEnte = MANDATI_PER_ENTE[enteScelto] || MANDATI_PER_ENTE["FAPI (Cod. A9)"];
         const dati = praticaObj
           ? {
               praticaId: praticaObj.id,
@@ -451,9 +642,9 @@
               cf: praticaObj.cf || "",
               documentoIdentita: praticaObj.documentoIdentita || "",
               telefono: praticaObj.telefono || "",
-              ente: praticaObj.ente || moduloForm.ente,
+              ente: enteScelto,
               sede: praticaObj.sede || moduloForm.sede || sedeSelezionata,
-              servizio: praticaObj.servizio || "",
+              servizio: praticaObj.servizio || specEnte.oggettoDefault,
               noteDichiarazione: praticaObj.noteDichiarazione || ""
             }
           : {
@@ -462,9 +653,9 @@
               cf: moduloForm.cf || "",
               documentoIdentita: moduloForm.documentoIdentita || "",
               telefono: moduloForm.telefono || "",
-              ente: moduloForm.ente,
+              ente: enteScelto,
               sede: moduloForm.sede || sedeSelezionata,
-              servizio: moduloForm.servizio || "",
+              servizio: moduloForm.servizio || specEnte.oggettoDefault,
               noteDichiarazione: moduloForm.noteDichiarazione || ""
             };
 
@@ -473,12 +664,12 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <title>Modulo Firma a Mano — ${escapeHtml(dati.cliente || dati.praticaId)}</title>
+  <title>Mandato ${escapeHtml(dati.ente)} — ${escapeHtml(dati.cliente || dati.praticaId)}</title>
   <style>
     body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 28px; line-height: 1.5; font-size: 12px; }
     .header { border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
     .meta { font-size: 11px; color: #3730a3; font-weight: bold; text-transform: uppercase; }
-    h1 { font-size: 16px; margin: 4px 0 0; }
+    h1 { font-size: 15px; margin: 4px 0 0; }
     .badge { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 6px; font-family: monospace; font-size: 11px; }
     .box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 14px; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
@@ -494,8 +685,8 @@
 <body>
   <div class="header">
     <div>
-      <div class="meta">${escapeHtml(config.rete)} • Polo ${escapeHtml(dati.ente)} • Sede ${escapeHtml(dati.sede)}</div>
-      <h1>MODULO DI CONSENSO PRIVACY (GDPR) E ASSUNZIONE DI RESPONSABILITÀ — FIRMA A MANO</h1>
+      <div class="meta">${escapeHtml(config.rete)} • Ente / Polo: ${escapeHtml(dati.ente)} • Sede ${escapeHtml(dati.sede)}</div>
+      <h1>${escapeHtml(specEnte.titolo)}</h1>
     </div>
     <div class="badge">Pratica: ${escapeHtml(dati.praticaId)}<br/>Data: ${escapeHtml(dataOggi)}</div>
   </div>
@@ -506,20 +697,23 @@
       <div><strong>Codice Fiscale:</strong> ${escapeHtml(dati.cf) || "____________________________"}</div>
       <div><strong>Documento d'Identità:</strong> ${escapeHtml(dati.documentoIdentita) || "____________________________"}</div>
       <div><strong>Recapito / Note:</strong> ${escapeHtml(dati.telefono) || "____________________________"}</div>
-      <div class="full"><strong>Oggetto Pratica / Incarico:</strong> ${escapeHtml(dati.servizio) || "____________________________________________________________________________"}</div>
+      <div class="full"><strong>Oggetto Mandato / Pratica (${escapeHtml(dati.ente)}):</strong> ${escapeHtml(dati.servizio) || "____________________________________________________________________________"}</div>
       ${dati.noteDichiarazione ? `<div class="full"><strong>Documentazione / Dati Dichiarati:</strong> ${escapeHtml(dati.noteDichiarazione)}</div>` : ""}
     </div>
   </div>
 
-  <h2>Sezione A — Informativa e Consenso al Trattamento dei Dati Personali (Reg. UE 2016/679 - GDPR)</h2>
-  <p>
-    Ai sensi degli artt. 13 e 14 del Regolamento (UE) 2016/679 (GDPR), il/la sottoscritto/a dichiara di essere stato/a informato/a che i dati personali, reddituali, patrimoniali, previdenziali e, ove strettamente necessari alla pratica richiesta, i dati appartenenti a categorie particolari ex art. 9 GDPR (stato di salute, invalidità, adesione sindacale), saranno trattati esclusivamente per l'esecuzione del mandato conferito, la trasmissione telematica agli Enti competenti (INPS, Agenzia delle Entrate, Camera di Commercio, Enti locali e previdenziali) e l'adempimento dei relativi obblighi di legge. I dati saranno conservati per il periodo previsto dalla normativa fiscale, civilistica e previdenziale vigente (10 anni).
-  </p>
-  <p><strong>[X] Esprimo il consenso libero, specifico e informato al trattamento dei dati personali e particolari per le finalità sopra indicate.</strong></p>
+  <h2>Sezione A — Conferimento Mandato Specifico (${escapeHtml(dati.ente)})</h2>
+  <p>${escapeHtml(specEnte.clausolaSpecifica)}</p>
 
-  <h2>Sezione B — Dichiarazione Sostitutiva, Veridicità dei Dati e Assunzione Totale di Responsabilità</h2>
+  <h2>Sezione B — Informativa e Consenso al Trattamento dei Dati Personali (Reg. UE 2016/679 - GDPR)</h2>
   <p>
-    Consapevole delle sanzioni penali previste dall'art. 76 del D.P.R. 28 dicembre 2000, n. 445 in caso di dichiarazioni mendaci, formazione o uso di atti falsi, nonché della decadenza dai benefici eventualmente conseguiti ai sensi dell'art. 75 del medesimo D.P.R., il/la sottoscritto/a <strong>DICHIARA SOTTO LA PROPRIA ESCLUSIVA RESPONSABILITÀ</strong> che tutti i dati anagrafici, reddituali, contabili, contributivi e documentali comunicati e/o consegnati all'operatore e all'Ente <strong>${escapeHtml(dati.ente)}</strong> sono veritieri, completi, aggiornati e conformi agli originali in proprio possesso.
+    Ai sensi degli artt. 13 e 14 del Regolamento (UE) 2016/679 (GDPR), il/la sottoscritto/a dichiara di essere stato/a informato/a che i dati personali, reddituali, patrimoniali, previdenziali e, ove strettamente necessari alla pratica richiesta, i dati appartenenti a categorie particolari ex art. 9 GDPR (stato di salute, invalidità, adesione sindacale), saranno trattati esclusivamente per l'esecuzione del mandato conferito a <strong>${escapeHtml(dati.ente)}</strong>, la trasmissione telematica agli Enti competenti e l'adempimento dei relativi obblighi di legge (conservazione 10 anni).
+  </p>
+  <p><strong>[X] Esprimo il consenso libero, specifico e informato al trattamento dei dati personali e particolari per il mandato ${escapeHtml(dati.ente)}.</strong></p>
+
+  <h2>Sezione C — Dichiarazione Sostitutiva, Veridicità dei Dati e Assunzione Totale di Responsabilità</h2>
+  <p>
+    Consapevole delle sanzioni penali previste dall'art. 76 del D.P.R. 28 dicembre 2000, n. 445 in caso di dichiarazioni mendaci, formazione o uso di atti falsi, nonché della decadenza dai benefici eventualmente conseguiti ai sensi dell'art. 75 del medesimo D.P.R., il/la sottoscritto/a <strong>DICHIARA SOTTO LA PROPRIA ESCLUSIVA RESPONSABILITÀ</strong> che tutti i dati anagrafici, reddituali, contabili, contributivi e documentali comunicati e/o consegnati per il mandato <strong>${escapeHtml(dati.ente)}</strong> sono veritieri, completi, aggiornati e conformi agli originali in proprio possesso.
   </p>
   <p>
     Il/La sottoscritto/a si assume ogni più ampia ed esclusiva responsabilità civile, amministrativa, tributaria e penale per quanto dichiarato, <strong>manlevando e tenendo indenne</strong> sin d'ora lo Studio, l'Ente <strong>${escapeHtml(dati.ente)}</strong>, i suoi collaboratori e l'operatore incaricato da qualsiasi contestazione, sanzione, accertamento, recupero di somme o pretesa avanzata da Enti pubblici o terzi in dipendenza di omissioni, inesattezze o falsità nei dati o documenti forniti.
@@ -529,7 +723,7 @@
     <div class="sign-box">
       <strong>Firma Autografa del Dichiarante (a mano)</strong>
       <div class="sign-line"></div>
-      <div class="hint">Firma leggibile per consenso GDPR e assunzione totale di responsabilità</div>
+      <div class="hint">Firma leggibile per mandato ${escapeHtml(dati.ente)}, GDPR e assunzione totale di responsabilità</div>
     </div>
     <div class="sign-box">
       <strong>Data, Luogo e Ricezione Operatore</strong>
@@ -543,14 +737,14 @@
         const blob = new Blob([htmlModulo], { type: "text/html;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        const baseName = (dati.cliente || dati.praticaId || "Modulo_Firma_A_Mano")
+        const baseName = `${enteScelto}_${dati.cliente || dati.praticaId || "Mandato"}`
           .replace(/[^a-zA-Z0-9_-]+/g, "_")
-          .slice(0, 40);
+          .slice(0, 48);
         a.href = url;
-        a.download = `Modulo_Firma_A_Mano_${baseName}.html`;
+        a.download = `Mandato_Firma_A_Mano_${baseName}.html`;
         a.click();
         URL.revokeObjectURL(url);
-        notify("Modulo per firma a mano scaricato sul PC");
+        notify(`Modulo di mandato ${enteScelto} scaricato sul PC`);
       };
 
       const eliminaDocumento = (idDoc) => {
@@ -620,12 +814,13 @@
       const toggleRiservatezzaListini = () => {
         const nextVal = !listiniRiservatiSede;
         setListiniRiservatiSede(nextVal);
-        persistState(pratiche, listiniPerSede, scritture, tickets, config, logAccessiSpid, nextVal);
+        persistState(pratiche, listiniPerSede, scrittureContabilitaGb, tickets, config, logAccessiSpid, nextVal);
         notify(nextVal ? "Listini impostati come RISERVATI per sede" : "Listini inclusi nella sincronizzazione");
       };
 
       const caricaPraticaNelModulo = (praticaObj) => {
         if (!praticaObj) return;
+        const enteObj = praticaObj.ente || enteSelezionato;
         setSelectedPraticaIdModulo(praticaObj.id);
         setModuloForm({
           cliente: praticaObj.cliente || "",
@@ -633,9 +828,9 @@
           documentoIdentita: praticaObj.documentoIdentita || "",
           telefono: praticaObj.telefono || "",
           email: praticaObj.email || "",
-          ente: praticaObj.ente || enteSelezionato,
+          ente: enteObj,
           sede: praticaObj.sede || sedeSelezionata,
-          servizio: praticaObj.servizio || "",
+          servizio: praticaObj.servizio || (MANDATI_PER_ENTE[enteObj]?.oggettoDefault || ""),
           modalitaFirma: praticaObj.modalitaFirma || "Presenza",
           canaleOtp: "SMS / WhatsApp",
           otpGenerato: praticaObj.otp && praticaObj.otp !== "—" ? praticaObj.otp : "",
@@ -643,6 +838,18 @@
           gdprAccettato: Boolean(praticaObj.gdprOk) || true,
           responsabilitaAccettata: Boolean(praticaObj.dichRespOk) || true,
           noteDichiarazione: praticaObj.noteDichiarazione || ""
+        });
+      };
+
+      const selezionaEnteModulo = (nuovoEnte) => {
+        const spec = MANDATI_PER_ENTE[nuovoEnte] || MANDATI_PER_ENTE["FAPI (Cod. A9)"];
+        setModuloForm(prev => {
+          const eraDefaultAltroEnte = Object.values(MANDATI_PER_ENTE).some(m => m.oggettoDefault === prev.servizio);
+          return {
+            ...prev,
+            ente: nuovoEnte,
+            servizio: !prev.servizio.trim() || eraDefaultAltroEnte ? spec.oggettoDefault : prev.servizio
+          };
         });
       };
 
@@ -654,12 +861,12 @@
           otpGenerato: codice,
           otpInseritoCliente: codice
         }));
-        notify(`Codice OTP ${codice} generato per firma a distanza`);
+        notify(`Codice OTP ${codice} generato (in alternativa è sempre disponibile la firma a mano)`);
       };
 
       const confermaEValidaModulo = () => {
         if (!moduloForm.cliente.trim()) {
-          return notify("Inserisci il nominativo del cliente prima di confermare il modulo");
+          return notify("Inserisci il nominativo del cliente prima di confermare il mandato");
         }
         if (!moduloForm.gdprAccettato || !moduloForm.responsabilitaAccettata) {
           return notify("Entrambe le spunte (GDPR e Assunzione di Responsabilità) sono obbligatorie");
@@ -668,7 +875,7 @@
         const isOtp = moduloForm.modalitaFirma === "Distanza OTP";
         if (isOtp) {
           if (!moduloForm.otpGenerato) {
-            return notify("Genera prima il codice OTP a 6 cifre");
+            return notify("Genera prima il codice OTP a 6 cifre oppure scegli la firma a mano");
           }
           if (moduloForm.otpInseritoCliente.trim() !== moduloForm.otpGenerato) {
             return notify("Il codice OTP inserito non corrisponde a quello generato");
@@ -687,6 +894,8 @@
                   cf: moduloForm.cf,
                   telefono: moduloForm.telefono,
                   documentoIdentita: moduloForm.documentoIdentita,
+                  ente: moduloForm.ente,
+                  servizio: moduloForm.servizio || p.servizio,
                   gdprOk: true,
                   dichRespOk: true,
                   modalitaFirma: moduloForm.modalitaFirma,
@@ -698,7 +907,7 @@
           );
           setPratiche(next);
           persistState(next);
-          notify(`GDPR + Dichiarazione Responsabilità registrati su ${selectedPraticaIdModulo} (${timestamp})`);
+          notify(`Mandato ${moduloForm.ente} + GDPR + Responsabilità registrati su ${selectedPraticaIdModulo}`);
         } else {
           const nuovaId = `PR-2026-${String(pratiche.length + 1).padStart(3, "0")}`;
           const created = {
@@ -710,13 +919,13 @@
             email: moduloForm.email.trim(),
             ente: moduloForm.ente,
             sede: moduloForm.sede,
-            servizio: moduloForm.servizio.trim() || "Mandato & Consenso GDPR / Dichiarazione Responsabilità",
+            servizio: moduloForm.servizio.trim() || (MANDATI_PER_ENTE[moduloForm.ente]?.oggettoDefault || "Mandato"),
             cat: "GEN",
-            sind: "A9",
+            sind: moduloForm.ente.includes("A9") ? "A9" : "—",
             stato: "In lavorazione",
             gdprOk: true,
             dichRespOk: true,
-            delegaA9Ok: true,
+            delegaA9Ok: moduloForm.ente.includes("A9"),
             modalitaFirma: moduloForm.modalitaFirma,
             otp: codiceFinale,
             otpVerificatoAt: timestamp,
@@ -728,7 +937,7 @@
           setPratiche(next);
           setSelectedPraticaIdModulo(nuovaId);
           persistState(next);
-          notify(`Nuova pratica ${nuovaId} creata con GDPR + Responsabilità firmati!`);
+          notify(`Pratica ${nuovaId} creata con mandato ${moduloForm.ente} registrato`);
         }
       };
 
@@ -740,8 +949,10 @@
           esportatoIl: new Date().toISOString(),
           pratiche,
           listini: listiniRiservatiSede ? "RISERVATO_PER_SEDE" : listiniPerSede,
-          scritture,
+          contabilitaGb: scrittureContabilitaGb,
           tickets,
+          codiciInps,
+          aggiornamentiPrevido,
           logAccessiSpid,
           noteSessioneOggi: config.noteSessioneOggi || []
         };
@@ -767,6 +978,81 @@
           return matchSede && matchStato && matchSearch;
         });
       }, [pratiche, sedeSelezionata, statoFiltro, searchTerm]);
+
+      const praticheNazionaliFiltrate = useMemo(() => {
+        return pratiche.filter(p => filtroEnteNazionale === "TUTTI" || p.ente === filtroEnteNazionale);
+      }, [pratiche, filtroEnteNazionale]);
+
+      const scrittureGbFiltrate = useMemo(() => {
+        return scrittureContabilitaGb.filter(s => areaGbAttiva === "TUTTE" || s.areaGb === areaGbAttiva);
+      }, [scrittureContabilitaGb, areaGbAttiva]);
+
+      const totaliContabilitaGb = useMemo(() => {
+        let entrate = 0;
+        let uscite = 0;
+        let riconciliate = 0;
+        scrittureGbFiltrate.forEach(s => {
+          const val = Number(s.importo || 0);
+          if (s.tipo === "Uscita") uscite += val;
+          else entrate += val;
+          if (s.statoRiconciliazione === "Riconciliata") riconciliate += 1;
+        });
+        return { entrate, uscite, saldo: entrate - uscite, riconciliate };
+      }, [scrittureGbFiltrate]);
+
+      const saldoIvaCalcolato = useMemo(() => {
+        const ivaVend = Number(ivaInput.ivaVendite || 0);
+        const ivaAcq = Number(ivaInput.ivaAcquisti || 0);
+        const credPrec = Number(ivaInput.creditoPrecedente || 0);
+        return ivaVend - ivaAcq - credPrec;
+      }, [ivaInput]);
+
+      const analisiPrevido = useMemo(() => {
+        const anniBase = Math.max(0, Number(previdoSim.anniContributi || 0)) + Math.max(0, Number(previdoSim.mesiContributi || 0)) / 12;
+        const anniConRiscatto = anniBase + Math.max(0, Number(previdoSim.anniRiscatto || 0));
+        const etaAttuale = Math.max(0, 2026 - Number(previdoSim.annoNascita || 1965));
+        const anniMancantiVecchiaia67 = Math.max(0, 67 - etaAttuale);
+        const anniMancantiAnticipata42_10 = Math.max(0, 42.83 - anniBase);
+        const anniMancantiConRiscatto = Math.max(0, 42.83 - anniConRiscatto);
+        const annoStimato = 2026 + Math.ceil(Math.min(anniMancantiVecchiaia67, anniMancantiConRiscatto));
+
+        const procedureParticolari = [];
+        if (previdoSim.categoria === "IO" || previdoSim.casoParticolare.includes("5 anni")) {
+          procedureParticolari.push("Revisione ogni 5 anni / verifica sanitaria periodica: monitorare scadenza revisione (attivazione istruttoria almeno 180 giorni prima) e valutare conversione d'ufficio o a domanda al raggiungimento dell'età di vecchiaia.");
+        }
+        if (previdoSim.categoria === "SO" || previdoSim.casoParticolare.includes("Superstiti")) {
+          procedureParticolari.push("Pensioni ai superstiti (SO): verificare aliquote di reversibilità, eventuali limiti di reddito cumulabile e stato civile/nucleo familiare.");
+        }
+        if (Number(previdoSim.contributiEsteroAnni || 0) > 0 || previdoSim.casoParticolare.includes("Estero")) {
+          procedureParticolari.push("Contribuzione estera / totalizzazione / cumulo: acquisire estratto estero e verificare convenzioni bilaterali o regolamenti UE per perfezionare il diritto.");
+        }
+        if (anniMancantiAnticipata42_10 > 0) {
+          procedureParticolari.push("Riscatti & opzioni contributive: valutare convenienza economica di riscatto corsi di studio/laurea, periodi scoperti o ricongiunzione/cumulo gratuiti previo estratto conto certificato.");
+        }
+
+        return {
+          etaAttuale,
+          anniBase: anniBase.toFixed(1),
+          anniConRiscatto: anniConRiscatto.toFixed(1),
+          anniMancantiVecchiaia67: anniMancantiVecchiaia67.toFixed(1),
+          anniMancantiAnticipata42_10: anniMancantiAnticipata42_10.toFixed(1),
+          anniMancantiConRiscatto: anniMancantiConRiscatto.toFixed(1),
+          annoStimato,
+          procedureParticolari
+        };
+      }, [previdoSim]);
+
+      const codiciInpsFiltrati = useMemo(() => {
+        const q = ricercaInps.trim().toLowerCase();
+        return codiciInps.filter(c => {
+          const matchTipo = filtroTipoInps === "TUTTI" || c.tipo === filtroTipoInps;
+          const matchQ = !q ||
+            c.codice.toLowerCase().includes(q) ||
+            c.descrizione.toLowerCase().includes(q) ||
+            c.tipo.toLowerCase().includes(q);
+          return matchTipo && matchQ;
+        });
+      }, [codiciInps, filtroTipoInps, ricercaInps]);
 
       const praticaDocsAperta = useMemo(() => {
         return pratiche.find(p => p.id === praticaDocsApertaId) || null;
@@ -808,6 +1094,143 @@
         notify(`Pratica ${created.id} inserita in coda (€ ${importoFinale.toFixed(2)})`);
       };
 
+      const aggiungiPraticaNazionale = (e) => {
+        e.preventDefault();
+        if (!nuovaPraticaNazionale.cliente.trim()) return notify("Inserisci il nominativo del cliente");
+        const created = {
+          id: `PR-2026-${String(pratiche.length + 1).padStart(3, "0")}`,
+          cliente: nuovaPraticaNazionale.cliente.trim(),
+          cf: nuovaPraticaNazionale.cf.trim().toUpperCase(),
+          telefono: "",
+          email: "",
+          ente: nuovaPraticaNazionale.ente,
+          sede: nuovaPraticaNazionale.sedeOrigine,
+          sedeDestinazione: nuovaPraticaNazionale.sedeDestinazione,
+          servizio: `${nuovaPraticaNazionale.servizio.trim()} (${nuovaPraticaNazionale.sedeOrigine.split(" ")[0]} → ${nuovaPraticaNazionale.sedeDestinazione.split(" ")[0]})`,
+          cat: "NAT",
+          sind: nuovaPraticaNazionale.ente.includes("A9") ? "A9" : "—",
+          stato: nuovaPraticaNazionale.stato,
+          gdprOk: false,
+          dichRespOk: false,
+          delegaA9Ok: nuovaPraticaNazionale.ente.includes("A9"),
+          modalitaFirma: "Presenza",
+          otp: "—",
+          importo: Number(nuovaPraticaNazionale.importo || 0),
+          incassato: 0
+        };
+        const next = [created, ...pratiche];
+        setPratiche(next);
+        persistState(next);
+        setNuovaPraticaNazionale(prev => ({ ...prev, cliente: "", cf: "", importo: 0 }));
+        notify(`Pratica nazionale ${created.id} registrata`);
+      };
+
+      const aggiornaStatoPratica = (id, nuovoStato) => {
+        const next = pratiche.map(p => p.id === id ? { ...p, stato: nuovoStato } : p);
+        setPratiche(next);
+        persistState(next);
+        notify(`Stato pratica ${id}: ${nuovoStato}`);
+      };
+
+      const creaPraticaDaPrevido = () => {
+        if (!previdoSim.cliente.trim()) return notify("Inserisci il nome del cliente nella simulazione Prevido");
+        const created = {
+          id: `PR-2026-${String(pratiche.length + 1).padStart(3, "0")}`,
+          cliente: previdoSim.cliente.trim(),
+          cf: previdoSim.cf.trim().toUpperCase(),
+          telefono: "",
+          email: "",
+          ente: previdoSim.ente,
+          sede: sedeSelezionata,
+          servizio: `Prevido Pro (${previdoSim.categoria}) • ${analisiPrevido.anniBase}a contrib. • Riscatto +${previdoSim.anniRiscatto}a • Anno stima ${analisiPrevido.annoStimato}`,
+          cat: previdoSim.categoria,
+          sind: previdoSim.ente.includes("A9") ? "A9" : "—",
+          stato: "In lavorazione",
+          gdprOk: false,
+          dichRespOk: false,
+          delegaA9Ok: previdoSim.ente.includes("A9"),
+          modalitaFirma: "Presenza",
+          otp: "—",
+          noteDichiarazione: `${previdoSim.casoParticolare} | ${previdoSim.note.trim()}`,
+          importo: 0,
+          incassato: 0
+        };
+        const next = [created, ...pratiche];
+        setPratiche(next);
+        persistState(next);
+        notify(`Pratica ${created.id} creata da analisi Prevido Pro`);
+      };
+
+      const aggiungiAggiornamentoPrevido = () => {
+        const nuovo = {
+          id: `NORM-2026-${String(aggiornamentiPrevido.length + 1).padStart(2, "0")}`,
+          data: new Date().toISOString().slice(0, 10),
+          fonte: "Monitoraggio Normativo & Prassi Previdenziale",
+          titolo: `Verifica aggiornamento regole pensionistiche, riscatti e revisioni (${previdoSim.categoria})`,
+          impatto: "Controllare circolari/messaggi INPS aggiornati, estratto conto certificato, eventuali riscatti/ricongiunzioni e scadenze di revisione quinquennale."
+        };
+        const next = [nuovo, ...aggiornamentiPrevido];
+        setAggiornamentiPrevido(next);
+        persistState(pratiche, listiniPerSede, scrittureContabilitaGb, tickets, config, logAccessiSpid, listiniRiservatiSede, codiciInps, next);
+        notify("Registro aggiornamenti normativi Prevido aggiornato");
+      };
+
+      const aggiungiCodiceInps = (e) => {
+        e.preventDefault();
+        if (!nuovoCodiceInps.codice.trim() || !nuovoCodiceInps.descrizione.trim()) {
+          return notify("Inserisci codice e descrizione");
+        }
+        const next = [
+          {
+            tipo: nuovoCodiceInps.tipo,
+            codice: nuovoCodiceInps.codice.trim().toUpperCase(),
+            descrizione: nuovoCodiceInps.descrizione.trim()
+          },
+          ...codiciInps
+        ];
+        setCodiciInps(next);
+        persistState(pratiche, listiniPerSede, scrittureContabilitaGb, tickets, config, logAccessiSpid, listiniRiservatiSede, next);
+        setNuovoCodiceInps({ tipo: "Sede INPS", codice: "", descrizione: "" });
+        notify("Voce aggiunta a Banche Dati INPS");
+      };
+
+      const promptSuggerito = useMemo(() => {
+        return `Agisci come assistente operativo di supporto per il ruolo "${ruoloAssistente}" nel rispetto della Legge 132/2025 (con supervisione umana obbligatoria e validazione professionale).
+Attività richiesta: "${attivitaAssistente}".
+Contesto / Caso concreto: ${contestoAssistente}.
+Riferimenti normativi e prassi: ${normativaRiferimentoAssistente}.
+Redigi un output strutturato, operativo e verificabile, indicando eventuali criticità documentali, passaggi procedurali e avvertenze prima dell'invio o della firma (con doppia opzione OTP o firma a mano ove previsto).`;
+      }, [ruoloAssistente, attivitaAssistente, contestoAssistente, normativaRiferimentoAssistente]);
+
+      const generaBozzaAssistente = () => {
+        const testo = `BOZZA OPERATIVA — ${attivitaAssistente.toUpperCase()} (${ruoloAssistente})
+Riferimento Legge 132/2025: bozza predisposta con supporto AI a scopo istruttorio; soggetta a controllo e validazione finale del professionista/operatore.
+Normativa & Prassi richiamate: ${normativaRiferimentoAssistente}
+Contesto caso: ${contestoAssistente}
+
+1. Verifica preliminare & documentazione:
+- Acquisire dati anagrafici, codici fiscali, deleghe/mandati firmati (tramite OTP oppure firma a mano su modulo cartaceo/PDF) e assunzione di responsabilità del dichiarante.
+- Verificare coerenza tra scritture/ricevute/estratti e dati dichiarati.
+
+2. Azioni / Struttura per "${attivitaAssistente}":
+- Predisporre i punti di controllo, le eventuali comunicazioni formali o le voci di analisi/quadro Excel-Word richieste dal caso concreto.
+- Evidenziare scadenze, eventuali anomalie, richieste di integrazione documentale e note di archiviazione.
+
+3. Chiusura e firma:
+- Confermare sottoscrizione del cliente (OTP o firma autografa a mano) e archiviare ricevute e documenti nella pratica.`;
+        setBozzaGenerataAssistente(testo);
+        notify("Bozza operativa generata dall'Assistente");
+      };
+
+      const copiaTesto = async (testo, msg) => {
+        try {
+          await navigator.clipboard.writeText(testo);
+          notify(msg);
+        } catch (e) {
+          notify("Seleziona e copia il testo direttamente dal riquadro");
+        }
+      };
+
       const saldaPratica = (id) => {
         const next = pratiche.map(p => p.id === id ? { ...p, incassato: p.importo, stato: "Completata" } : p);
         setPratiche(next);
@@ -834,7 +1257,7 @@
         };
         const next = [created, ...tickets];
         setTickets(next);
-        persistState(pratiche, listiniPerSede, scritture, next);
+        persistState(pratiche, listiniPerSede, scrittureContabilitaGb, next);
         setNuovoTicket({ categoria: "GDPR / Privacy", oggetto: "", priorita: "Normale" });
         notify(`Segnalazione ${created.id} registrata`);
       };
@@ -851,7 +1274,7 @@
         };
         const nextLog = [voce, ...logAccessiSpid];
         setLogAccessiSpid(nextLog);
-        persistState(pratiche, listiniPerSede, scritture, tickets, config, nextLog);
+        persistState(pratiche, listiniPerSede, scrittureContabilitaGb, tickets, config, nextLog);
         notify("Accesso SPID / Utenza registrato");
       };
 
@@ -862,19 +1285,20 @@
         const nextConfig = { ...config, noteSessioneOggi: [nuovaNotaOggi.trim(), ...currentNotes] };
         setConfig(nextConfig);
         setNuovaNotaOggi("");
-        persistState(pratiche, listiniPerSede, scritture, tickets, nextConfig, logAccessiSpid);
+        persistState(pratiche, listiniPerSede, scrittureContabilitaGb, tickets, nextConfig, logAccessiSpid);
         notify("Nota operativa salvata");
       };
 
       const tabs = [
         { id: "coda", icon: "📥", label: "Coda & Cassa", count: pratiche.length },
-        { id: "deleghe", icon: "✍️", label: "GDPR, Documenti & OTP", count: documentiArchivio.length },
+        { id: "deleghe", icon: "✍️", label: "Mandati, GDPR & OTP", count: documentiArchivio.length },
         { id: "ced", icon: "🛡️", label: "CED, ITSM & GDPR", count: tickets.length },
         { id: "listini", icon: "💰", label: "Listini Sede", count: listiniSedeCorrente.length },
-        { id: "nazionali", icon: "🏛️", label: "Pratiche Nazionali", count: null },
-        { id: "contabilita", icon: "📒", label: "Contabilità & Bilancio", count: null },
-        { id: "prevido", icon: "📊", label: "Prevido Pro", count: null },
-        { id: "inps", icon: "🗂️", label: "Banche Dati INPS", count: null },
+        { id: "nazionali", icon: "🏛️", label: "Pratiche Nazionali", count: pratiche.length },
+        { id: "contabilita", icon: "📒", label: "Contabilità & Bilancio (GB)", count: scrittureContabilitaGb.length },
+        { id: "prevido", icon: "📊", label: "Prevido Pro", count: aggiornamentiPrevido.length },
+        { id: "assistente", icon: "⚖️", label: "Assistente Fiscale & L.132", count: ATTIVITA_PROMPT_ASSISTENTE.length },
+        { id: "inps", icon: "🗂️", label: "Banche Dati INPS", count: codiciInps.length },
         { id: "spid", icon: "🪪", label: "SPID, FAPI & Chiavi", count: null },
         { id: "portali_spid_plus", icon: "🌐", label: "Portali Enti & Log SPID", count: PORTALI_ENTI_RAPIDI.length }
       ];
@@ -902,7 +1326,7 @@
                       StudioFlow Suite Modulare ULTRA
                     </h1>
                     <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
-                      Listini per Sede • Documenti & OTP
+                      Mandati per Ente • Contabilità GB • Prevido • L.132/2025
                     </span>
                   </div>
                   <p className="text-xs font-semibold text-indigo-200 mt-1">
@@ -947,7 +1371,7 @@
                   onClick={() => setActiveTab("deleghe")}
                   className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-md transition"
                 >
-                  ✍️ GDPR, Documenti & OTP
+                  ✍️ Mandati, GDPR & OTP
                 </button>
                 <button
                   onClick={esportaBackupNazionale}
@@ -1028,8 +1452,8 @@
                       {ENTI_FAPI.map(en => <option key={en.id} value={en.id}>{en.label}</option>)}
                     </select>
                     <select value={nuovaPratica.modalitaFirma} onChange={e => setNuovaPratica({...nuovaPratica, modalitaFirma: e.target.value})} className="border rounded-xl px-3 py-2 text-xs bg-white font-semibold">
-                      <option value="Presenza">Firma in Presenza</option>
-                      <option value="Distanza OTP">Firma a Distanza OTP</option>
+                      <option value="Presenza">Firma a Mano (Presenza)</option>
+                      <option value="Distanza OTP">Firma OTP (o a Mano)</option>
                     </select>
                     <input type="number" step="0.01" min="0" placeholder="Tariffa €" value={nuovaPratica.importo} onChange={e => setNuovaPratica({...nuovaPratica, importo: Number(e.target.value)})} className="border rounded-xl px-3 py-2 text-xs bg-white" />
                     <input type="number" step="0.01" min="0" placeholder="Sconto € (opz.)" value={nuovaPratica.sconto} onChange={e => setNuovaPratica({...nuovaPratica, sconto: Number(e.target.value)})} className="border rounded-xl px-3 py-2 text-xs bg-white" />
@@ -1088,7 +1512,7 @@
                         onClick={() => scaricaModuloFirmaAMano(praticaDocsAperta)}
                         className="text-xs font-bold text-slate-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-3 py-1 rounded-lg"
                       >
-                        ⬇️ Scarica Modulo Firma a Mano
+                        ⬇️ Scarica Mandato Firma a Mano
                       </button>
                       <button
                         type="button"
@@ -1103,7 +1527,7 @@
                   <div className="grid md:grid-cols-3 gap-2.5 items-center">
                     <input
                       type="text"
-                      placeholder="Nota sul documento (es. scansione modulo firmato a mano, CI, ricevuta)..."
+                      placeholder="Nota sul documento (es. scansione mandato firmato a mano, CI, ricevuta)..."
                       value={notaDocPratica}
                       onChange={e => setNotaDocPratica(e.target.value)}
                       className="md:col-span-2 border rounded-xl px-3 py-2 bg-white"
@@ -1169,7 +1593,7 @@
               {praticheVisibili.length === 0 ? (
                 <div className="border border-dashed border-slate-300 rounded-2xl p-8 text-center space-y-2 bg-slate-50/60">
                   <div className="text-sm font-extrabold text-slate-800">Nessuna pratica caricata per {sedeSelezionata}</div>
-                  <p className="text-xs text-slate-500">Inserisci una pratica reale oppure compila direttamente il Modulo Unico GDPR & Responsabilità.</p>
+                  <p className="text-xs text-slate-500">Inserisci una pratica reale oppure compila direttamente il Modulo di Mandato per Ente.</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -1179,7 +1603,7 @@
                         <th className="py-3 px-3">Pratica / Cliente</th>
                         <th className="py-3 px-3">Ente & Sede</th>
                         <th className="py-3 px-3">Servizio / Stato</th>
-                        <th className="py-3 px-3">GDPR & Assunzione Resp.</th>
+                        <th className="py-3 px-3">Mandato, GDPR & Resp.</th>
                         <th className="py-3 px-3">Firma / OTP & Cassa</th>
                         <th className="py-3 px-3 text-right">Azioni</th>
                       </tr>
@@ -1240,7 +1664,7 @@
                                   onClick={() => apriModuloPerPratica(p)}
                                   className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-2.5 py-1.5 rounded-lg"
                                 >
-                                  ✍️ GDPR & OTP
+                                  ✍️ Mandato & OTP
                                 </button>
                               </div>
                               {residuo > 0 && (
@@ -1447,10 +1871,10 @@
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                   <div>
                     <h2 className="text-base font-extrabold text-slate-900">
-                      Modulo Unico: Informativa GDPR + Dichiarazione Totale di Responsabilità (Presenza o OTP)
+                      Moduli di Mandato per Ente + Consenso GDPR + Assunzione Totale di Responsabilità
                     </h2>
                     <p className="text-xs text-slate-600">
-                      Usa la firma a distanza con OTP quando il cliente riceve il codice, oppure scarica/stampa il modulo da firmare a mano se non ha il cellulare funzionante.
+                      Seleziona l'Ente: puoi procedere con <strong>OTP a distanza</strong> oppure, in qualsiasi momento (es. cellulare non funzionante), usare la <strong>firma a mano</strong> scaricando/stampando il modulo precompilato.
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2 shrink-0">
@@ -1459,16 +1883,33 @@
                       onClick={() => scaricaModuloFirmaAMano()}
                       className="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold px-4 py-2 rounded-xl"
                     >
-                      ⬇️ Scarica Modulo Firma a Mano
+                      ⬇️ Scarica Mandato Firma a Mano ({moduloForm.ente})
                     </button>
                     <button
                       type="button"
                       onClick={() => window.print()}
                       className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl"
                     >
-                      🖨️ Stampa / Salva PDF Modulo
+                      🖨️ Stampa / Salva PDF
                     </button>
                   </div>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 text-xs">
+                  {ENTI_FAPI.map(en => (
+                    <button
+                      key={en.id}
+                      type="button"
+                      onClick={() => selezionaEnteModulo(en.id)}
+                      className={`px-3 py-1.5 rounded-xl font-bold border transition ${
+                        moduloForm.ente === en.id
+                          ? "bg-indigo-600 text-white border-indigo-600"
+                          : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                      }`}
+                    >
+                      Mandato {en.label}
+                    </button>
+                  ))}
                 </div>
 
                 <div className="grid md:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-2xl border text-xs">
@@ -1492,7 +1933,7 @@
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1">Modalità di Sottoscrizione:</label>
+                    <label className="block font-bold text-slate-700 mb-1">Modalità di Sottoscrizione (OTP o Firma a Mano):</label>
                     <select
                       value={moduloForm.modalitaFirma}
                       onChange={e => setModuloForm({ ...moduloForm, modalitaFirma: e.target.value })}
@@ -1504,10 +1945,10 @@
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1">Ente / Polo Titolare del Trattamento:</label>
+                    <label className="block font-bold text-slate-700 mb-1">Ente Mandatario:</label>
                     <select
                       value={moduloForm.ente}
-                      onChange={e => setModuloForm({ ...moduloForm, ente: e.target.value })}
+                      onChange={e => selezionaEnteModulo(e.target.value)}
                       className="w-full border rounded-xl px-3 py-2 bg-white font-semibold"
                     >
                       {ENTI_FAPI.map(en => <option key={en.id} value={en.id}>{en.label}</option>)}
@@ -1549,7 +1990,7 @@
                 <div className="grid md:grid-cols-2 gap-3 text-xs">
                   <input
                     type="text"
-                    placeholder="Oggetto della pratica / dichiarazione (es. Modello 730, ISEE, Domanda Pensione, Contabilità...)"
+                    placeholder="Oggetto del mandato / pratica..."
                     value={moduloForm.servizio}
                     onChange={e => setModuloForm({ ...moduloForm, servizio: e.target.value })}
                     className="border rounded-xl px-3 py-2 bg-white"
@@ -1563,10 +2004,19 @@
                   />
                 </div>
 
-                {moduloForm.modalitaFirma === "Distanza OTP" && (
+                {moduloForm.modalitaFirma === "Distanza OTP" ? (
                   <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 space-y-3 text-xs">
-                    <div className="font-extrabold text-indigo-950">
-                      🔐 Procedura di Verifica a Distanza tramite Codice OTP
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div className="font-extrabold text-indigo-950">
+                        🔐 Procedura OTP a Distanza — Alternativa sempre attiva: Firma a Mano
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => scaricaModuloFirmaAMano()}
+                        className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl self-start sm:self-auto"
+                      >
+                        ⬇️ Se il cliente non riceve OTP: Scarica Firma a Mano
+                      </button>
                     </div>
                     <div className="grid md:grid-cols-4 gap-3 items-center">
                       <select
@@ -1601,6 +2051,19 @@
                       />
                     </div>
                   </div>
+                ) : (
+                  <div className="bg-amber-50/80 border border-amber-300 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    <div className="text-slate-800">
+                      <strong>✍️ Modalità Firma a Mano attiva:</strong> ideale se il cliente non ha il cellulare funzionante o non riceve l'OTP. Puoi anche passare in qualsiasi momento a <strong>Firma Elettronica a Distanza con Codice OTP</strong> dal menu sopra.
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => scaricaModuloFirmaAMano()}
+                      className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3.5 py-2 rounded-xl shrink-0"
+                    >
+                      ⬇️ Scarica Modulo Firma a Mano
+                    </button>
+                  </div>
                 )}
 
                 <div className="space-y-2 text-xs bg-slate-50 p-3.5 rounded-2xl border">
@@ -1612,7 +2075,7 @@
                       className="mt-0.5"
                     />
                     <span>
-                      <strong>Conferma Informativa & Consenso GDPR (Art. 13 e Art. 9 Reg. UE 2016/679):</strong> il cliente dichiara di aver ricevuto l'informativa sul trattamento dei dati personali e particolari per l'espletamento dell'incarico.
+                      <strong>Conferma Mandato {moduloForm.ente} & Consenso GDPR (Art. 13 e Art. 9 Reg. UE 2016/679):</strong> il cliente conferisce il mandato sopra indicato e dichiara di aver ricevuto l'informativa sul trattamento dei dati personali e particolari.
                     </span>
                   </label>
                   <label className="flex items-start gap-2 cursor-pointer">
@@ -1623,7 +2086,7 @@
                       className="mt-0.5"
                     />
                     <span>
-                      <strong>Assunzione Totale di Responsabilità (Art. 46-47-76 D.P.R. 445/2000):</strong> il cliente si assume ogni esclusiva responsabilità civile, fiscale e penale sulla veridicità, completezza e autenticità dei dati e dei documenti forniti, manlevando espressamente lo Studio/Ente e l'operatore da ogni conseguenza derivante da dichiarazioni inesatte, incomplete o mendaci.
+                      <strong>Assunzione Totale di Responsabilità (Art. 46-47-76 D.P.R. 445/2000):</strong> il cliente si assume ogni esclusiva responsabilità civile, fiscale e penale sulla veridicità, completezza e autenticità di quanto dichiarato e dei documenti forniti per <strong>{moduloForm.ente}</strong>, manlevando espressamente Studio, Ente e operatore.
                     </span>
                   </label>
                 </div>
@@ -1634,7 +2097,7 @@
                     onClick={confermaEValidaModulo}
                     className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-5 py-2.5 rounded-xl shadow"
                   >
-                    ✓ Registra Firma GDPR + Responsabilità su Supabase
+                    ✓ Registra Mandato {moduloForm.ente} + GDPR + Responsabilità
                   </button>
                 </div>
 
@@ -1644,14 +2107,14 @@
                       📎 Caricamento & Download Documenti (Qualsiasi Formato dal PC)
                     </h3>
                     <p className="text-slate-600 mt-0.5">
-                      Puoi allegare qualsiasi file salvato sul PC (PDF, scansioni JPG/PNG, Word, fogli di calcolo, ecc.). I file fino a 1,5 MB si possono anche riscaricare direttamente da qui; per file più grandi resta registrato il riferimento in archivio.
+                      Puoi allegare qualsiasi file salvato sul PC (PDF, scansioni JPG/PNG, Word, fogli di calcolo, ecc., inclusi i moduli firmati a mano). I file fino a 1,5 MB si possono anche riscaricare direttamente da qui; per file più grandi resta registrato il riferimento in archivio.
                     </p>
                   </div>
 
                   <div className="grid md:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-2xl border items-center">
                     <input
                       type="text"
-                      placeholder="Nota documento (es. Copia CI, Modello, Ricevuta...)"
+                      placeholder="Nota documento (es. Copia CI, Mandato firmato a mano, Ricevuta...)"
                       value={notaDocumento}
                       onChange={e => setNotaDocumento(e.target.value)}
                       className="border rounded-xl px-3 py-2 bg-white md:col-span-2"
@@ -1719,10 +2182,10 @@
                 <div className="border-b-2 border-slate-900 pb-3 flex flex-col md:flex-row md:items-center justify-between gap-2">
                   <div>
                     <div className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">
-                      {config.rete} • Polo {moduloForm.ente} • Sede {moduloForm.sede}
+                      {config.rete} • Ente / Polo: {moduloForm.ente} • Sede {moduloForm.sede}
                     </div>
                     <h3 className="text-base font-extrabold text-slate-950 mt-0.5">
-                      MODULO UNICO DI CONSENSO PRIVACY (GDPR) E DICHIARAZIONE DI ASSUNZIONE DI RESPONSABILITÀ
+                      {mandatoAttivo.titolo}
                     </h3>
                   </div>
                   <div className="font-mono text-[11px] bg-slate-100 px-3 py-1.5 rounded-lg border">
@@ -1735,7 +2198,7 @@
                   <div><strong>Codice Fiscale:</strong> <span className="font-mono">{moduloForm.cf || "________________________"}</span></div>
                   <div><strong>Documento d'Identità:</strong> {moduloForm.documentoIdentita || "________________________________"}</div>
                   <div><strong>Recapito Telefonico:</strong> {moduloForm.telefono || "________________________"}</div>
-                  <div className="md:col-span-2"><strong>Oggetto Pratica / Incarico:</strong> {moduloForm.servizio || "________________________________________________________________"}</div>
+                  <div className="md:col-span-2"><strong>Oggetto Mandato ({moduloForm.ente}):</strong> {moduloForm.servizio || mandatoAttivo.oggettoDefault}</div>
                   {moduloForm.noteDichiarazione && (
                     <div className="md:col-span-2"><strong>Documentazione / Dati Dichiarati:</strong> {moduloForm.noteDichiarazione}</div>
                   )}
@@ -1743,19 +2206,26 @@
 
                 <div className="space-y-2">
                   <h4 className="font-extrabold text-slate-950 uppercase text-[11px] tracking-wide">
-                    Sezione A — Informativa e Consenso al Trattamento dei Dati Personali (Reg. UE 2016/679 - GDPR)
+                    Sezione A — Conferimento Mandato ({moduloForm.ente})
+                  </h4>
+                  <p>{mandatoAttivo.clausolaSpecifica}</p>
+                </div>
+
+                <div className="space-y-2 border-t border-slate-200 pt-3">
+                  <h4 className="font-extrabold text-slate-950 uppercase text-[11px] tracking-wide">
+                    Sezione B — Informativa e Consenso al Trattamento dei Dati Personali (Reg. UE 2016/679 - GDPR)
                   </h4>
                   <p>
-                    Ai sensi degli artt. 13 e 14 del Regolamento (UE) 2016/679 (GDPR), il/la sottoscritto/a dichiara di essere stato/a informato/a che i dati personali, reddituali, patrimoniali, previdenziali e, ove strettamente necessari alla pratica richiesta, i dati appartenenti a categorie particolari ex art. 9 GDPR (stato di salute, invalidità, adesione sindacale), saranno trattati esclusivamente per l'esecuzione del mandato conferito, la trasmissione telematica agli Enti competenti (INPS, Agenzia delle Entrate, Camera di Commercio, Enti locali e previdenziali) e l'adempimento dei relativi obblighi di legge. I dati saranno conservati per il periodo previsto dalla normativa fiscale, civilistica e previdenziale vigente (10 anni). L'interessato può esercitare i diritti di accesso, rettifica, cancellazione e limitazione scrivendo al Titolare del trattamento.
+                    Ai sensi degli artt. 13 e 14 del Regolamento (UE) 2016/679 (GDPR), il/la sottoscritto/a dichiara di essere stato/a informato/a che i dati personali, reddituali, patrimoniali, previdenziali e, ove strettamente necessari alla pratica richiesta, i dati appartenenti a categorie particolari ex art. 9 GDPR (stato di salute, invalidità, adesione sindacale), saranno trattati esclusivamente per l'esecuzione del mandato conferito a <strong>{moduloForm.ente}</strong>, la trasmissione telematica agli Enti competenti e l'adempimento dei relativi obblighi di legge (conservazione 10 anni).
                   </p>
                   <p className="font-bold text-slate-900">
-                    [✓] Esprimo il consenso libero, specifico e informato al trattamento dei dati personali e particolari per le finalità sopra indicate.
+                    [✓] Esprimo il consenso libero, specifico e informato al trattamento dei dati personali e particolari per il mandato {moduloForm.ente}.
                   </p>
                 </div>
 
                 <div className="space-y-2 border-t border-slate-200 pt-3">
                   <h4 className="font-extrabold text-slate-950 uppercase text-[11px] tracking-wide">
-                    Sezione B — Dichiarazione Sostitutiva, Veridicità dei Dati e Assunzione Totale di Responsabilità
+                    Sezione C — Dichiarazione Sostitutiva, Veridicità dei Dati e Assunzione Totale di Responsabilità
                   </h4>
                   <p>
                     Consapevole delle sanzioni penali previste dall'art. 76 del D.P.R. 28 dicembre 2000, n. 445 in caso di dichiarazioni mendaci, formazione o uso di atti falsi, nonché della decadenza dai benefici eventualmente conseguiti ai sensi dell'art. 75 del medesimo D.P.R., il/la sottoscritto/a <strong>DICHIARA SOTTO LA PROPRIA ESCLUSIVA RESPONSABILITÀ</strong> che tutti i dati anagrafici, reddituali, contabili, contributivi e documentali comunicati e/o consegnati all'operatore e all'Ente <strong>{moduloForm.ente}</strong> sono veritieri, completi, aggiornati e conformi agli originali in proprio possesso.
@@ -1772,11 +2242,11 @@
                       <div className="space-y-1 text-[11px]">
                         <div>Canale invio OTP: <strong>{moduloForm.canaleOtp}</strong> ({moduloForm.telefono || "recapito verificato"})</div>
                         <div>Codice OTP univoco: <strong className="font-mono text-indigo-800">{moduloForm.otpGenerato || "______"}</strong></div>
-                        <div>Stato verifica: <strong>{moduloForm.otpInseritoCliente && moduloForm.otpInseritoCliente === moduloForm.otpGenerato ? "CONFERMATO DAL DICHIARANTE" : "In attesa conferma OTP"}</strong></div>
+                        <div>Stato verifica: <strong>{moduloForm.otpInseritoCliente && moduloForm.otpInseritoCliente === moduloForm.otpGenerato ? "CONFERMATO DAL DICHIARANTE" : "In attesa conferma OTP (oppure firma a mano sul modulo scaricato)"}</strong></div>
                       </div>
                     ) : (
                       <div className="pt-6 border-b border-dashed border-slate-500 text-[11px] text-slate-500">
-                        Firma autografa leggibile del Dichiarante (per consenso GDPR e assunzione responsabilità)
+                        Firma autografa leggibile del Dichiarante (per mandato {moduloForm.ente}, GDPR e assunzione responsabilità)
                       </div>
                     )}
                   </div>
@@ -1806,7 +2276,7 @@
                   onClick={() => setActiveTab("deleghe")}
                   className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl"
                 >
-                  ✍️ Vai al Modulo GDPR & Responsabilità
+                  ✍️ Vai ai Moduli Mandato & GDPR
                 </button>
               </div>
 
@@ -1875,44 +2345,246 @@
           )}
 
           {activeTab === "nazionali" && (
-            <section className="panel-card rounded-2xl p-5 space-y-3">
-              <h2 className="text-base font-extrabold text-slate-900">Pratiche Nazionali & Riconciliazioni</h2>
-              <p className="text-xs text-slate-600">Coordinamento pratiche tra i 12 poli territoriali FAPI, CAF FAPI, Conalpe, ENAC, Centroservizi Italia e Civis Hub.</p>
+            <section className="panel-card rounded-2xl p-5 space-y-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-extrabold text-slate-900">Pratiche Nazionali & Riconciliazioni Inter-Sede</h2>
+                  <p className="text-xs text-slate-600">Registra e gestisci pratiche coordinate tra le 12 sedi e i vari enti.</p>
+                </div>
+                <select
+                  value={filtroEnteNazionale}
+                  onChange={e => setFiltroEnteNazionale(e.target.value)}
+                  className="border rounded-xl px-3 py-2 text-xs font-bold bg-white"
+                >
+                  <option value="TUTTI">Tutti gli enti</option>
+                  {ENTI_FAPI.map(en => <option key={en.id} value={en.id}>{en.label}</option>)}
+                </select>
+              </div>
+
+              <form onSubmit={aggiungiPraticaNazionale} className="grid md:grid-cols-5 gap-2.5 bg-slate-50 p-3.5 rounded-2xl border text-xs items-center">
+                <input
+                  type="text"
+                  placeholder="Cliente / Nominativo *"
+                  value={nuovaPraticaNazionale.cliente}
+                  onChange={e => setNuovaPraticaNazionale({...nuovaPraticaNazionale, cliente: e.target.value})}
+                  className="border rounded-xl px-3 py-2 bg-white"
+                  required
+                />
+                <select
+                  value={nuovaPraticaNazionale.ente}
+                  onChange={e => setNuovaPraticaNazionale({...nuovaPraticaNazionale, ente: e.target.value})}
+                  className="border rounded-xl px-3 py-2 bg-white font-semibold"
+                >
+                  {ENTI_FAPI.map(en => <option key={en.id} value={en.id}>{en.label}</option>)}
+                </select>
+                <select
+                  value={nuovaPraticaNazionale.sedeDestinazione}
+                  onChange={e => setNuovaPraticaNazionale({...nuovaPraticaNazionale, sedeDestinazione: e.target.value})}
+                  className="border rounded-xl px-3 py-2 bg-white"
+                >
+                  {SEDI_FAPI.map(s => <option key={s} value={s}>Dest.: {s}</option>)}
+                </select>
+                <input
+                  type="text"
+                  placeholder="Oggetto pratica nazionale"
+                  value={nuovaPraticaNazionale.servizio}
+                  onChange={e => setNuovaPraticaNazionale({...nuovaPraticaNazionale, servizio: e.target.value})}
+                  className="border rounded-xl px-3 py-2 bg-white"
+                />
+                <button type="submit" className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-3 rounded-xl">
+                  + Crea Pratica Nazionale
+                </button>
+              </form>
+
+              {praticheNazionaliFiltrate.length === 0 ? (
+                <p className="text-xs text-slate-500">Nessuna pratica registrata con il filtro selezionato.</p>
+              ) : (
+                <div className="divide-y border rounded-2xl bg-white px-3 text-xs">
+                  {praticheNazionaliFiltrate.map(p => (
+                    <div key={p.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <div className="font-extrabold text-slate-900">{p.id} • {p.cliente} <span className="text-indigo-700">({p.ente})</span></div>
+                        <div className="text-slate-600">{p.servizio} • Sede: {p.sede}</div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <select
+                          value={p.stato}
+                          onChange={e => aggiornaStatoPratica(p.id, e.target.value)}
+                          className="border rounded-lg px-2 py-1 text-xs font-bold bg-slate-50"
+                        >
+                          <option value="In lavorazione">In lavorazione</option>
+                          <option value="In attesa documenti">In attesa documenti</option>
+                          <option value="Completata">Completata</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => apriModuloPerPratica(p)}
+                          className="bg-indigo-600 text-white font-bold px-2.5 py-1 rounded-lg"
+                        >
+                          Mandato
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </section>
           )}
 
           {activeTab === "contabilita" && (
-            <section className="panel-card rounded-2xl p-5 space-y-4">
-              <h2 className="text-base font-extrabold text-slate-900">Contabilità & Bilancio (Tutte le Forme Giuridiche)</h2>
-              <div className="grid md:grid-cols-4 gap-3">
-                <input type="date" value={nuovaScrittura.data} onChange={e => setNuovaScrittura({...nuovaScrittura, data: e.target.value})} className="border rounded-xl px-3 py-2 text-xs" />
-                <input type="text" placeholder="Descrizione scrittura" value={nuovaScrittura.descrizione} onChange={e => setNuovaScrittura({...nuovaScrittura, descrizione: e.target.value})} className="md:col-span-2 border rounded-xl px-3 py-2 text-xs" />
-                <div className="flex gap-2">
-                  <input type="number" step="0.01" placeholder="Importo €" value={nuovaScrittura.importo} onChange={e => setNuovaScrittura({...nuovaScrittura, importo: Number(e.target.value)})} className="w-1/2 border rounded-xl px-3 py-2 text-xs" />
+            <section className="panel-card rounded-2xl p-5 space-y-5 border-t-4 border-t-indigo-700">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-900 text-white p-4 rounded-2xl">
+                <div>
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-300">
+                    Area Contabilità & Bilancio Separata (Tipo GB Software / TeamSystem)
+                  </div>
+                  <h2 className="text-base font-extrabold mt-0.5">
+                    {gestionaleContabileTipo}
+                  </h2>
+                  <p className="text-xs text-slate-300 mt-0.5">
+                    Prima nota, calcolo IVA, riconciliazioni bancarie, modelli dichiarativi e bilancio con principi contabili in uno spazio dedicato e distinto dalle pratiche CAF/patronato.
+                  </p>
+                </div>
+                <select
+                  value={gestionaleContabileTipo}
+                  onChange={e => setGestionaleContabileTipo(e.target.value)}
+                  className="border border-white/20 bg-slate-800 text-white rounded-xl px-3 py-2 text-xs font-bold"
+                >
+                  <option value="Modulo Contabilità & Bilancio (Stile GB Software / TeamSystem)">Stile GB Software / TeamSystem</option>
+                  <option value="Contabilità Ordinaria & Bilancio CEE / OIC">Contabilità Ordinaria & Bilancio OIC</option>
+                  <option value="Contabilità Semplificata & Liquidazioni IVA">Contabilità Semplificata & IVA</option>
+                </select>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setAreaGbAttiva("TUTTE")}
+                  className={`px-3 py-1.5 rounded-xl font-bold border ${areaGbAttiva === "TUTTE" ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700"}`}
+                >
+                  Tutte le Aree ({scrittureContabilitaGb.length})
+                </button>
+                {AREE_CONTABILITA_GB.map(area => (
+                  <button
+                    key={area}
+                    type="button"
+                    onClick={() => setAreaGbAttiva(area)}
+                    className={`px-3 py-1.5 rounded-xl font-bold border ${areaGbAttiva === area ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700"}`}
+                  >
+                    {area}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+                <div className="p-3.5 rounded-2xl border bg-emerald-50/60">
+                  <div className="font-bold text-emerald-800 uppercase">Entrate / Attivo</div>
+                  <div className="text-lg font-extrabold text-emerald-900 mt-0.5">€ {totaliContabilitaGb.entrate.toFixed(2)}</div>
+                </div>
+                <div className="p-3.5 rounded-2xl border bg-rose-50/60">
+                  <div className="font-bold text-rose-800 uppercase">Uscite / Costi</div>
+                  <div className="text-lg font-extrabold text-rose-900 mt-0.5">€ {totaliContabilitaGb.uscite.toFixed(2)}</div>
+                </div>
+                <div className="p-3.5 rounded-2xl border bg-indigo-50/60">
+                  <div className="font-bold text-indigo-800 uppercase">Saldo Contabile</div>
+                  <div className="text-lg font-extrabold text-indigo-950 mt-0.5">€ {totaliContabilitaGb.saldo.toFixed(2)}</div>
+                </div>
+                <div className="p-3.5 rounded-2xl border bg-slate-50">
+                  <div className="font-bold text-slate-600 uppercase">Riconciliazioni OK</div>
+                  <div className="text-lg font-extrabold text-slate-900 mt-0.5">{totaliContabilitaGb.riconciliate} scritture</div>
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-6 gap-2.5 bg-slate-50 p-3.5 rounded-2xl border text-xs items-center">
+                <input type="date" value={nuovaScritturaGb.data} onChange={e => setNuovaScritturaGb({...nuovaScritturaGb, data: e.target.value})} className="border rounded-xl px-3 py-2 bg-white" />
+                <select value={nuovaScritturaGb.areaGb} onChange={e => setNuovaScritturaGb({...nuovaScritturaGb, areaGb: e.target.value})} className="border rounded-xl px-3 py-2 bg-white font-bold">
+                  {AREE_CONTABILITA_GB.map(a => <option key={a} value={a}>{a}</option>)}
+                </select>
+                <select value={nuovaScritturaGb.tipo} onChange={e => setNuovaScritturaGb({...nuovaScritturaGb, tipo: e.target.value})} className="border rounded-xl px-3 py-2 bg-white font-bold">
+                  <option value="Entrata">Entrata</option>
+                  <option value="Uscita">Uscita</option>
+                </select>
+                <input type="text" placeholder="Causale / Scrittura contabile *" value={nuovaScritturaGb.descrizione} onChange={e => setNuovaScritturaGb({...nuovaScritturaGb, descrizione: e.target.value})} className="border rounded-xl px-3 py-2 bg-white" />
+                <input type="number" step="0.01" placeholder="Importo €" value={nuovaScritturaGb.importo} onChange={e => setNuovaScritturaGb({...nuovaScritturaGb, importo: Number(e.target.value)})} className="border rounded-xl px-3 py-2 bg-white" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!nuovaScritturaGb.descrizione.trim()) return notify("Inserisci una causale o descrizione");
+                    const next = [{ ...nuovaScritturaGb, id: `GB-${scrittureContabilitaGb.length + 1}` }, ...scrittureContabilitaGb];
+                    setScrittureContabilitaGb(next);
+                    persistState(pratiche, listiniPerSede, next);
+                    setNuovaScritturaGb({ ...nuovaScritturaGb, descrizione: "", importo: 0 });
+                    notify("Scrittura contabile registrata nell'area Contabilità & Bilancio");
+                  }}
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl py-2 px-3"
+                >
+                  + Registra
+                </button>
+              </div>
+
+              <div className="bg-indigo-50/50 border border-indigo-200 rounded-2xl p-4 space-y-3 text-xs">
+                <div className="font-extrabold text-indigo-950">Calcolo Rapido Liquidazione IVA (Vendite - Acquisti - Credito Precedente)</div>
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-2.5 items-center">
+                  <input type="number" step="0.01" placeholder="IVA Vendite €" value={ivaInput.ivaVendite} onChange={e => setIvaInput({...ivaInput, ivaVendite: Number(e.target.value)})} className="border rounded-xl px-3 py-2 bg-white" />
+                  <input type="number" step="0.01" placeholder="IVA Acquisti €" value={ivaInput.ivaAcquisti} onChange={e => setIvaInput({...ivaInput, ivaAcquisti: Number(e.target.value)})} className="border rounded-xl px-3 py-2 bg-white" />
+                  <input type="number" step="0.01" placeholder="Credito Prec. €" value={ivaInput.creditoPrecedente} onChange={e => setIvaInput({...ivaInput, creditoPrecedente: Number(e.target.value)})} className="border rounded-xl px-3 py-2 bg-white" />
+                  <div className={`border rounded-xl px-3 py-2 font-extrabold bg-white ${saldoIvaCalcolato > 0 ? "text-rose-700" : "text-emerald-700"}`}>
+                    {saldoIvaCalcolato > 0 ? `A debito: € ${saldoIvaCalcolato.toFixed(2)}` : `A credito: € ${Math.abs(saldoIvaCalcolato).toFixed(2)}`}
+                  </div>
                   <button
                     type="button"
                     onClick={() => {
-                      if (!nuovaScrittura.descrizione) return;
-                      const next = [{ ...nuovaScrittura, id: `SC-${scritture.length + 1}` }, ...scritture];
-                      setScritture(next);
+                      const next = [{
+                        id: `GB-${scrittureContabilitaGb.length + 1}`,
+                        data: new Date().toISOString().slice(0, 10),
+                        areaGb: "Calcolo & Liquidazione IVA",
+                        ente: "Civis Hub",
+                        tipo: saldoIvaCalcolato > 0 ? "Uscita" : "Entrata",
+                        descrizione: `Liquidazione IVA (${saldoIvaCalcolato > 0 ? "A debito" : "A credito"})`,
+                        importo: Math.abs(saldoIvaCalcolato),
+                        statoRiconciliazione: "Riconciliata"
+                      }, ...scrittureContabilitaGb];
+                      setScrittureContabilitaGb(next);
                       persistState(pratiche, listiniPerSede, next);
-                      setNuovaScrittura({ ...nuovaScrittura, descrizione: "", importo: 0 });
-                      notify("Scrittura salvata");
+                      notify("Liquidazione IVA salvata in Prima Nota / IVA");
                     }}
-                    className="w-1/2 bg-indigo-600 text-white font-bold rounded-xl text-xs"
+                    className="bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl py-2 px-3"
                   >
-                    Registra
+                    Registra IVA
                   </button>
                 </div>
               </div>
-              {scritture.length === 0 ? (
-                <p className="text-xs text-slate-500">Nessuna scrittura contabile registrata.</p>
+
+              {scrittureGbFiltrate.length === 0 ? (
+                <p className="text-xs text-slate-500">Nessuna scrittura contabile registrata nell'area selezionata.</p>
               ) : (
-                <div className="divide-y text-xs">
-                  {scritture.map(s => (
-                    <div key={s.id} className="py-2.5 flex justify-between">
-                      <span><strong>{s.data}</strong> • {s.ente} — {s.descrizione}</span>
-                      <span className="font-extrabold">€ {Number(s.importo).toFixed(2)}</span>
+                <div className="divide-y border rounded-2xl bg-white px-3 text-xs">
+                  {scrittureGbFiltrate.map(s => (
+                    <div key={s.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <span className="font-mono font-bold text-indigo-700 mr-2">[{s.areaGb || "Prima Nota"}]</span>
+                        <strong className={s.tipo === "Uscita" ? "text-rose-700" : "text-emerald-700"}>[{s.tipo}]</strong>{" "}
+                        <strong>{s.data}</strong> • {s.ente} — {s.descrizione}
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="font-extrabold">€ {Number(s.importo).toFixed(2)}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextStato = s.statoRiconciliazione === "Riconciliata" ? "Da riconciliare" : "Riconciliata";
+                            const next = scrittureContabilitaGb.map(item => item.id === s.id ? { ...item, statoRiconciliazione: nextStato } : item);
+                            setScrittureContabilitaGb(next);
+                            persistState(pratiche, listiniPerSede, next);
+                          }}
+                          className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border ${
+                            s.statoRiconciliazione === "Riconciliata"
+                              ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                              : "bg-amber-50 text-amber-800 border-amber-200"
+                          }`}
+                        >
+                          {s.statoRiconciliazione === "Riconciliata" ? "✓ Riconciliata" : "Riconcilia banca"}
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -1921,21 +2593,368 @@
           )}
 
           {activeTab === "prevido" && (
-            <section className="panel-card rounded-2xl p-5 space-y-2">
-              <h2 className="text-base font-extrabold text-slate-900">Prevido Pro</h2>
-              <p className="text-xs text-slate-600">Simulazione pensionistica e verifica requisiti contributivi collegata alle pratiche Patronato / FAPI.</p>
+            <section className="panel-card rounded-2xl p-5 space-y-5">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-extrabold text-slate-900">
+                    Prevido Pro — Analisi Contributiva, Casi Particolari, Riscatti & Revisione Quinquennale
+                  </h2>
+                  <p className="text-xs text-slate-600">
+                    Analisi automatizzata con supporto AI specializzato su casi particolari, riscatti contributivi, revisione ogni 5 anni e aggiornamenti normativi.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={aggiungiAggiornamentoPrevido}
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl shrink-0"
+                >
+                  🔄 Aggiorna Normativa & Prassi Prevido
+                </button>
+              </div>
+
+              <div className="grid md:grid-cols-4 gap-3 text-xs">
+                <input
+                  type="text"
+                  placeholder="Nome e Cognome Assistito"
+                  value={previdoSim.cliente}
+                  onChange={e => setPrevidoSim({...previdoSim, cliente: e.target.value})}
+                  className="border rounded-xl px-3 py-2 bg-white font-semibold"
+                />
+                <input
+                  type="text"
+                  placeholder="Codice Fiscale"
+                  value={previdoSim.cf}
+                  onChange={e => setPrevidoSim({...previdoSim, cf: e.target.value.toUpperCase()})}
+                  className="border rounded-xl px-3 py-2 bg-white font-mono"
+                />
+                <input
+                  type="number"
+                  placeholder="Anno nascita (es. 1962)"
+                  value={previdoSim.annoNascita}
+                  onChange={e => setPrevidoSim({...previdoSim, annoNascita: Number(e.target.value)})}
+                  className="border rounded-xl px-3 py-2 bg-white"
+                />
+                <select
+                  value={previdoSim.categoria}
+                  onChange={e => setPrevidoSim({...previdoSim, categoria: e.target.value})}
+                  className="border rounded-xl px-3 py-2 bg-white font-bold"
+                >
+                  <option value="VO">VO — Vecchiaia Ordinaria</option>
+                  <option value="SO">SO — Superstiti / Reversibilità</option>
+                  <option value="IO">IO — Assegno Ordinario Invalidità</option>
+                  <option value="ANT">ANT — Pensione Anticipata</option>
+                </select>
+              </div>
+
+              <div className="grid md:grid-cols-4 gap-3 text-xs">
+                <input
+                  type="number"
+                  min="0"
+                  max="50"
+                  placeholder="Anni contributi"
+                  value={previdoSim.anniContributi}
+                  onChange={e => setPrevidoSim({...previdoSim, anniContributi: Number(e.target.value)})}
+                  className="border rounded-xl px-3 py-2 bg-white"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  max="11"
+                  placeholder="Mesi contributi aggiuntivi"
+                  value={previdoSim.mesiContributi}
+                  onChange={e => setPrevidoSim({...previdoSim, mesiContributi: Number(e.target.value)})}
+                  className="border rounded-xl px-3 py-2 bg-white"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  max="20"
+                  placeholder="Anni riscatto / pace / laurea"
+                  value={previdoSim.anniRiscatto}
+                  onChange={e => setPrevidoSim({...previdoSim, anniRiscatto: Number(e.target.value)})}
+                  className="border rounded-xl px-3 py-2 bg-white"
+                />
+                <select
+                  value={previdoSim.casoParticolare}
+                  onChange={e => setPrevidoSim({...previdoSim, casoParticolare: e.target.value})}
+                  className="border rounded-xl px-3 py-2 bg-white font-semibold"
+                >
+                  <option value="Revisione ogni 5 anni (Invalidità / Prestazione soggetta a verifica)">Revisione ogni 5 anni / Verifica sanitaria</option>
+                  <option value="Riscatto / Ricongiunzione / Cumulo contributi">Riscatto / Ricongiunzione / Cumulo</option>
+                  <option value="Superstiti / Reversibilità e redditi">Superstiti / Reversibilità</option>
+                  <option value="Contribuzione Estero / Convenzioni">Contribuzione Estero</option>
+                </select>
+              </div>
+
+              <div className="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 space-y-3 text-xs">
+                <div className="grid md:grid-cols-3 gap-3">
+                  <div>
+                    <div className="font-bold text-slate-600">Età & Contribuzione</div>
+                    <div className="text-base font-extrabold text-slate-950 mt-0.5">
+                      {analisiPrevido.etaAttuale} anni • Base {analisiPrevido.anniBase}a → Con riscatto {analisiPrevido.anniConRiscatto}a
+                    </div>
+                  </div>
+                  <div>
+                    <div className="font-bold text-slate-600">Residuo & Stima Indicativa</div>
+                    <div className="text-sm font-extrabold text-indigo-900 mt-0.5">
+                      Vecchiaia 67a: {analisiPrevido.anniMancantiVecchiaia67}a • Anticipata: {analisiPrevido.anniMancantiAnticipata42_10}a (con riscatto: {analisiPrevido.anniMancantiConRiscatto}a)
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={creaPraticaDaPrevido}
+                      className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3.5 py-2 rounded-xl"
+                    >
+                      + Salva come Pratica
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setModuloForm(prev => ({
+                          ...prev,
+                          cliente: previdoSim.cliente,
+                          cf: previdoSim.cf,
+                          ente: previdoSim.ente,
+                          servizio: `Analisi Prevido (${previdoSim.categoria}) • ${analisiPrevido.anniBase}a + riscatto ${previdoSim.anniRiscatto}a`
+                        }));
+                        setActiveTab("deleghe");
+                      }}
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl"
+                    >
+                      ✍️ Apri Mandato (OTP / Mano)
+                    </button>
+                  </div>
+                </div>
+
+                <div className="border-t border-indigo-200 pt-3 space-y-1.5">
+                  <div className="font-extrabold text-indigo-950">
+                    🤖 Analisi Automatizzata Casi Particolari, Riscatti & Revisione Quinquennale:
+                  </div>
+                  {analisiPrevido.procedureParticolari.map((proc, i) => (
+                    <div key={i} className="text-slate-800">• {proc}</div>
+                  ))}
+                  <div className="text-amber-900 font-semibold pt-1">
+                    ⏰ Promemoria Revisione Quinquennale: verificare periodicamente (ogni 5 anni o alla scadenza indicata dal provvedimento/normativa) la posizione, i requisiti e la documentazione dell'assistito.
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2 text-xs">
+                <h3 className="text-sm font-extrabold text-slate-900">Aggiornamenti Normativi & Prassi Previdenziale</h3>
+                <div className="divide-y border rounded-2xl bg-white px-3">
+                  {aggiornamentiPrevido.map(agg => (
+                    <div key={agg.id} className="py-2.5">
+                      <div className="font-bold text-slate-900">{agg.id} • {agg.data} — {agg.titolo}</div>
+                      <div className="text-[11px] text-indigo-800 font-semibold">{agg.fonte}</div>
+                      <div className="text-slate-600 mt-0.5">{agg.impatto}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {activeTab === "assistente" && (
+            <section className="panel-card rounded-2xl p-5 space-y-5">
+              <div className="bg-slate-900 text-white p-4 rounded-2xl space-y-1">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                  Legge 132/2025 • Supervisione Umana & Responsabilità Professionale
+                </div>
+                <h2 className="text-base font-extrabold">
+                  Assistente Fiscale, Lavoro, Sindacale & CAF/Patronato
+                </h2>
+                <p className="text-xs text-slate-300">
+                  Scegli ruolo e attività, copia o adatta i comandi strutturati e genera bozze per checklist dichiarativi, informative clienti, lettere formali, analisi di bilancio, modelli Excel/Word e sintesi di normativa e prassi.
+                </p>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Ruolo Professionale / Operativo:</label>
+                  <select
+                    value={ruoloAssistente}
+                    onChange={e => setRuoloAssistente(e.target.value)}
+                    className="w-full border rounded-xl px-3 py-2 bg-white font-bold"
+                  >
+                    {RUOLI_ASSISTENTE.map(r => <option key={r} value={r}>{r}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Attività / Strumento da Preparare:</label>
+                  <select
+                    value={attivitaAssistente}
+                    onChange={e => setAttivitaAssistente(e.target.value)}
+                    className="w-full border rounded-xl px-3 py-2 bg-white font-bold text-indigo-800"
+                  >
+                    {ATTIVITA_PROMPT_ASSISTENTE.map(a => <option key={a} value={a}>{a}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Caso Concreto / Parametri:</label>
+                  <input
+                    type="text"
+                    value={contestoAssistente}
+                    onChange={e => setContestoAssistente(e.target.value)}
+                    className="w-full border rounded-xl px-3 py-2 bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Normativa, Prassi & Principi Contabili:</label>
+                  <input
+                    type="text"
+                    value={normativaRiferimentoAssistente}
+                    onChange={e => setNormativaRiferimentoAssistente(e.target.value)}
+                    className="w-full border rounded-xl px-3 py-2 bg-white"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-extrabold text-slate-900">Comando Strutturato (Copia e Adatta al Caso Concreto):</span>
+                  <button
+                    type="button"
+                    onClick={() => copiaTesto(promptSuggerito, "Comando copiato negli appunti")}
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-lg"
+                  >
+                    📋 Copia Comando
+                  </button>
+                </div>
+                <textarea
+                  rows={5}
+                  value={promptSuggerito}
+                  readOnly
+                  className="w-full border rounded-xl p-3 bg-slate-50 font-mono text-[11px] text-slate-800"
+                />
+              </div>
+
+              <div className="space-y-2 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={generaBozzaAssistente}
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2 rounded-xl"
+                  >
+                    ⚡ Genera Bozza Operativa Ora
+                  </button>
+                  {bozzaGenerataAssistente && (
+                    <button
+                      type="button"
+                      onClick={() => copiaTesto(bozzaGenerataAssistente, "Bozza copiata negli appunti")}
+                      className="bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1.5 rounded-lg"
+                    >
+                      📋 Copia Bozza
+                    </button>
+                  )}
+                </div>
+                {bozzaGenerataAssistente && (
+                  <textarea
+                    rows={9}
+                    value={bozzaGenerataAssistente}
+                    onChange={e => setBozzaGenerataAssistente(e.target.value)}
+                    className="w-full border rounded-xl p-3 bg-white text-xs text-slate-800"
+                  />
+                )}
+              </div>
+
+              <div className="border-t pt-4 space-y-2 text-xs">
+                <h3 className="text-sm font-extrabold text-slate-900">Prassi Ufficiali, Atti Regolatori & Principi Contabili / L. 132/2025</h3>
+                <div className="grid md:grid-cols-2 gap-3">
+                  {RIFERIMENTI_NORMATIVI_PRASSI.map((rif, idx) => (
+                    <div key={idx} className="p-3.5 rounded-xl border bg-slate-50 space-y-1">
+                      <div className="text-[10px] font-bold uppercase text-indigo-700">{rif.ente}</div>
+                      <div className="font-extrabold text-slate-900">{rif.atto}</div>
+                      <p className="text-slate-600">{rif.sintesi}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </section>
           )}
 
           {activeTab === "inps" && (
-            <section className="panel-card rounded-2xl p-5 space-y-3">
-              <h2 className="text-base font-extrabold text-slate-900">Banche Dati INPS</h2>
+            <section className="panel-card rounded-2xl p-5 space-y-4">
+              <div>
+                <h2 className="text-base font-extrabold text-slate-900">Banche Dati INPS — Codici, Categorie & Sedi</h2>
+                <p className="text-xs text-slate-600">Filtra i codici esistenti oppure aggiungi nuovi codici sindacali, categorie pensione o sedi INPS.</p>
+              </div>
+
+              <div className="flex flex-col md:flex-row gap-2.5 text-xs">
+                <input
+                  type="text"
+                  placeholder="Cerca codice o descrizione (es. A9, VO, 3000, Firenze)..."
+                  value={ricercaInps}
+                  onChange={e => setRicercaInps(e.target.value)}
+                  className="border rounded-xl px-3 py-2 bg-white flex-1"
+                />
+                <select
+                  value={filtroTipoInps}
+                  onChange={e => setFiltroTipoInps(e.target.value)}
+                  className="border rounded-xl px-3 py-2 bg-white font-bold"
+                >
+                  <option value="TUTTI">Tutte le tipologie</option>
+                  <option value="Sindacato">Sindacato</option>
+                  <option value="Categoria Pensione">Categoria Pensione</option>
+                  <option value="Sede INPS">Sede INPS</option>
+                </select>
+              </div>
+
+              <form onSubmit={aggiungiCodiceInps} className="grid md:grid-cols-4 gap-2.5 bg-slate-50 p-3.5 rounded-2xl border text-xs items-center">
+                <select
+                  value={nuovoCodiceInps.tipo}
+                  onChange={e => setNuovoCodiceInps({...nuovoCodiceInps, tipo: e.target.value})}
+                  className="border rounded-xl px-3 py-2 bg-white font-semibold"
+                >
+                  <option value="Sede INPS">Sede INPS</option>
+                  <option value="Categoria Pensione">Categoria Pensione</option>
+                  <option value="Sindacato">Sindacato</option>
+                </select>
+                <input
+                  type="text"
+                  placeholder="Codice (es. 5800 o IO)"
+                  value={nuovoCodiceInps.codice}
+                  onChange={e => setNuovoCodiceInps({...nuovoCodiceInps, codice: e.target.value})}
+                  className="border rounded-xl px-3 py-2 bg-white font-mono"
+                />
+                <input
+                  type="text"
+                  placeholder="Descrizione (es. Roma Centro / Assegno Invalidità)"
+                  value={nuovoCodiceInps.descrizione}
+                  onChange={e => setNuovoCodiceInps({...nuovoCodiceInps, descrizione: e.target.value})}
+                  className="border rounded-xl px-3 py-2 bg-white"
+                />
+                <button type="submit" className="bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 px-3 rounded-xl">
+                  + Aggiungi Codice
+                </button>
+              </form>
+
               <div className="grid md:grid-cols-3 gap-3 text-xs">
-                {CODICI_INPS.map((c, idx) => (
-                  <div key={idx} className="p-3 rounded-xl border bg-slate-50">
-                    <div className="text-[10px] font-bold uppercase text-indigo-700">{c.tipo}</div>
-                    <div className="font-mono font-extrabold text-sm mt-0.5">{c.codice}</div>
-                    <div className="text-slate-700 mt-0.5">{c.descrizione}</div>
+                {codiciInpsFiltrati.map((c, idx) => (
+                  <div key={idx} className="p-3 rounded-xl border bg-slate-50 flex flex-col justify-between gap-2">
+                    <div>
+                      <div className="text-[10px] font-bold uppercase text-indigo-700">{c.tipo}</div>
+                      <div className="font-mono font-extrabold text-sm mt-0.5">{c.codice}</div>
+                      <div className="text-slate-700 mt-0.5">{c.descrizione}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNuovaPratica(prev => ({
+                          ...prev,
+                          servizio: `${prev.servizio} [${c.tipo}: ${c.codice} - ${c.descrizione}]`
+                        }));
+                        setShowNuovaPraticaForm(true);
+                        setActiveTab("coda");
+                        notify(`Codice ${c.codice} inserito nella nuova pratica`);
+                      }}
+                      className="self-start bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold px-2.5 py-1 rounded-lg text-[11px]"
+                    >
+                      Usa in Pratica →
+                    </button>
                   </div>
                 ))}
               </div>
@@ -1958,7 +2977,7 @@
                   <input type="password" value={config.supabaseKey} onChange={e => setConfig({...config, supabaseKey: e.target.value})} className="w-full border rounded-lg px-3 py-1.5 bg-white font-mono" />
                   <button
                     type="button"
-                    onClick={() => { persistState(pratiche, listiniPerSede, scritture, tickets, config, logAccessiSpid); notify("Chiavi e configurazione salvate!"); }}
+                    onClick={() => { persistState(pratiche, listiniPerSede, scrittureContabilitaGb, tickets, config, logAccessiSpid); notify("Chiavi e configurazione salvate!"); }}
                     className="bg-indigo-600 text-white font-bold px-4 py-2 rounded-xl"
                   >
                     Salva Chiavi
