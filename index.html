@@ -48,7 +48,7 @@
 
     const DEFAULT_SUPABASE_URL = "https://mgmhzlmufllxriithtth.supabase.co";
     const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_jXQVt0X8Av8E6qe_9xBxfQ_Jw1qwm1O";
-    const MAX_EMBED_BYTES = 1500000; // ~1.5 MB per download diretto dal browser
+    const MAX_EMBED_BYTES = 1500000;
 
     const ENTI_FAPI = [
       { id: "FAPI (Cod. A9)", label: "FAPI (Cod. A9)" },
@@ -195,6 +195,8 @@
         }
       });
       const [notaDocumento, setNotaDocumento] = useState("");
+      const [praticaDocsApertaId, setPraticaDocsApertaId] = useState(null);
+      const [notaDocPratica, setNotaDocPratica] = useState("");
 
       const [listiniPerSede, setListiniPerSede] = useState(() => {
         try {
@@ -357,7 +359,6 @@
         try {
           localStorage.setItem("fapi_a9_v5_documenti", JSON.stringify(nextDocs));
         } catch (e) {
-          // Se lo spazio locale è pieno per file grandi, rimuove il contenuto base64 del più vecchio ma conserva il record
           const leggeri = nextDocs.map((d, i) => (i > 0 ? { ...d, dataUrl: null } : d));
           try {
             localStorage.setItem("fapi_a9_v5_documenti", JSON.stringify(leggeri));
@@ -365,7 +366,7 @@
         }
       };
 
-      const gestisciCaricamentoDocumento = (e) => {
+      const aggiungiFileADestinazione = (e, praticaTarget = null, notaTesto = "") => {
         const files = Array.from(e.target.files || []);
         if (!files.length) return;
 
@@ -376,11 +377,11 @@
             nomeFile: file.name,
             tipoMime: file.type || "formato vario",
             dimensioneBytes: file.size || 0,
-            sede: sedeSelezionata,
-            ente: moduloForm.ente || enteSelezionato,
-            praticaId: selectedPraticaIdModulo || "—",
-            cliente: moduloForm.cliente.trim() || "Archivio Generale",
-            nota: notaDocumento.trim(),
+            sede: praticaTarget?.sede || sedeSelezionata,
+            ente: praticaTarget?.ente || moduloForm.ente || enteSelezionato,
+            praticaId: praticaTarget ? praticaTarget.id : (selectedPraticaIdModulo || "—"),
+            cliente: praticaTarget ? praticaTarget.cliente : (moduloForm.cliente.trim() || "Archivio Generale"),
+            nota: notaTesto.trim(),
             caricatoIl: new Date().toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" }),
             dataUrl: null
           };
@@ -394,7 +395,7 @@
                 salvaDocumentiLocali(updated);
                 return updated;
               });
-              notify(`Documento "${file.name}" allegato e pronto per il download`);
+              notify(`Documento "${file.name}" allegato${praticaTarget ? ` a ${praticaTarget.id}` : ""}`);
             };
             reader.readAsDataURL(file);
           } else {
@@ -405,14 +406,23 @@
             });
             notify(
               file.size > MAX_EMBED_BYTES
-                ? `Documento "${file.name}" registrato in archivio (file grande: tenuto come riferimento locale PC)`
-                : `Documento "${file.name}" registrato in archivio`
+                ? `Documento "${file.name}" registrato (file grande: tenuto come riferimento locale PC)`
+                : `Documento "${file.name}" registrato`
             );
           }
         });
 
-        setNotaDocumento("");
         e.target.value = "";
+      };
+
+      const gestisciCaricamentoDocumento = (e) => {
+        aggiungiFileADestinazione(e, null, notaDocumento);
+        setNotaDocumento("");
+      };
+
+      const gestisciCaricamentoDocumentoPratica = (e, praticaObj) => {
+        aggiungiFileADestinazione(e, praticaObj, notaDocPratica);
+        setNotaDocPratica("");
       };
 
       const scaricaDocumento = (doc) => {
@@ -640,6 +650,15 @@
           return matchSede && matchStato && matchSearch;
         });
       }, [pratiche, sedeSelezionata, statoFiltro, searchTerm]);
+
+      const praticaDocsAperta = useMemo(() => {
+        return pratiche.find(p => p.id === praticaDocsApertaId) || null;
+      }, [pratiche, praticaDocsApertaId]);
+
+      const documentiPraticaAperta = useMemo(() => {
+        if (!praticaDocsApertaId) return [];
+        return documentiArchivio.filter(d => d.praticaId === praticaDocsApertaId);
+      }, [documentiArchivio, praticaDocsApertaId]);
 
       const totaleIncassato = useMemo(() => praticheVisibili.reduce((acc, p) => acc + Number(p.incassato || 0), 0), [praticheVisibili]);
       const totaleDaIncassare = useMemo(() => praticheVisibili.reduce((acc, p) => acc + Math.max(0, Number(p.importo || 0) - Number(p.incassato || 0)), 0), [praticheVisibili]);
@@ -935,6 +954,92 @@
                 </div>
               </div>
 
+              {praticaDocsAperta && (
+                <div className="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 space-y-3 text-xs">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <div className="font-extrabold text-indigo-950 text-sm">
+                        📎 Documenti Pratica {praticaDocsAperta.id} — {praticaDocsAperta.cliente}
+                      </div>
+                      <div className="text-slate-600">
+                        {praticaDocsAperta.ente} • {praticaDocsAperta.servizio}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPraticaDocsApertaId(null)}
+                      className="text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border px-3 py-1 rounded-lg self-start sm:self-auto"
+                    >
+                      Chiudi ✕
+                    </button>
+                  </div>
+
+                  <div className="grid md:grid-cols-3 gap-2.5 items-center">
+                    <input
+                      type="text"
+                      placeholder="Nota sul documento (es. scansione CI, modello, ricevuta)..."
+                      value={notaDocPratica}
+                      onChange={e => setNotaDocPratica(e.target.value)}
+                      className="md:col-span-2 border rounded-xl px-3 py-2 bg-white"
+                    />
+                    <label className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl cursor-pointer text-center">
+                      📂 Carica File su Pratica
+                      <input
+                        type="file"
+                        multiple
+                        accept="*/*"
+                        onChange={e => gestisciCaricamentoDocumentoPratica(e, praticaDocsAperta)}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+
+                  {documentiPraticaAperta.length === 0 ? (
+                    <p className="text-slate-500">Nessun documento caricato per questa pratica.</p>
+                  ) : (
+                    <div className="divide-y border rounded-xl bg-white px-3">
+                      {documentiPraticaAperta.map(doc => (
+                        <div key={doc.id} className="py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div>
+                            <div className="font-bold text-slate-900">
+                              {doc.nomeFile}{" "}
+                              <span className="text-[11px] font-normal text-slate-500">
+                                ({doc.dimensioneBytes ? `${Math.max(1, Math.round(doc.dimensioneBytes / 1024))} KB` : "file"})
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-slate-500">
+                              {doc.caricatoIl}{doc.nota ? ` • ${doc.nota}` : ""}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            {doc.dataUrl ? (
+                              <button
+                                type="button"
+                                onClick={() => scaricaDocumento(doc)}
+                                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded-lg"
+                              >
+                                ⬇️ Scarica
+                              </button>
+                            ) : (
+                              <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-1 rounded-lg">
+                                Solo riferimento PC
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => eliminaDocumento(doc.id)}
+                              className="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-2 py-1 rounded-lg"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {praticheVisibili.length === 0 ? (
                 <div className="border border-dashed border-slate-300 rounded-2xl p-8 text-center space-y-2 bg-slate-50/60">
                   <div className="text-sm font-extrabold text-slate-800">Nessuna pratica caricata per {sedeSelezionata}</div>
@@ -956,6 +1061,7 @@
                     <tbody className="divide-y divide-slate-100">
                       {praticheVisibili.map(p => {
                         const residuo = Math.max(0, Number(p.importo || 0) - Number(p.incassato || 0));
+                        const numDocsPratica = documentiArchivio.filter(d => d.praticaId === p.id).length;
                         return (
                           <tr key={p.id} className="hover:bg-indigo-50/20 align-top transition">
                             <td className="py-3.5 px-3">
@@ -998,10 +1104,17 @@
                               <div className="flex flex-wrap justify-end gap-1.5">
                                 <button
                                   type="button"
+                                  onClick={() => setPraticaDocsApertaId(praticaDocsApertaId === p.id ? null : p.id)}
+                                  className="bg-slate-800 hover:bg-slate-700 text-white font-bold px-2.5 py-1.5 rounded-lg"
+                                >
+                                  📎 Documenti ({numDocsPratica})
+                                </button>
+                                <button
+                                  type="button"
                                   onClick={() => apriModuloPerPratica(p)}
                                   className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-2.5 py-1.5 rounded-lg"
                                 >
-                                  ✍️ GDPR, Doc & OTP
+                                  ✍️ GDPR & OTP
                                 </button>
                               </div>
                               {residuo > 0 && (
@@ -1390,7 +1503,6 @@
                   </button>
                 </div>
 
-                {/* Caricamento e Download Qualsiasi Documento */}
                 <div className="border-t border-slate-200 pt-4 space-y-3 text-xs">
                   <div>
                     <h3 className="text-sm font-extrabold text-slate-900">
@@ -1435,7 +1547,7 @@
                               </span>
                             </div>
                             <div className="text-[11px] text-slate-500">
-                              {doc.caricatoIl} • {doc.sede} • Cliente: <strong>{doc.cliente}</strong>
+                              {doc.caricatoIl} • {doc.sede} • Pratica: <strong>{doc.praticaId}</strong> • Cliente: <strong>{doc.cliente}</strong>
                               {doc.nota ? ` • ${doc.nota}` : ""}
                             </div>
                           </div>
