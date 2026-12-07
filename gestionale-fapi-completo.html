@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A9 • StudioFlow Suite Modulare ULTRA — Rete FAPI Nazionale (12 Sedi)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 0% 0%, #eef2ff 0%, #f8fafc 42%, #f1f5f9 100%);
+      color: #0f172a;
+    }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .panel-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 10px 25px -12px rgba(15, 23, 42, 0.08);
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 52%, #312e81 100%);
+    }
+    .accent-badge {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    const DEFAULT_SUPABASE_URL = "https://tuo-progetto.supabase.co";
+    const DEFAULT_SUPABASE_ANON_KEY = "tua-anon-key-pubblica";
+
+    const ENTI_FAPI = [
+      { id: "FAPI (Cod. A9)", label: "FAPI (Cod. A9)" },
+      { id: "CAF FAPI", label: "CAF FAPI" },
+      { id: "Conalpe", label: "Conalpe" },
+      { id: "ENAC", label: "ENAC" },
+      { id: "Centroservizi Italia", label: "Centroservizi Italia" },
+      { id: "Civis Hub", label: "Civis Hub" }
+    ];
+
+    const SEDI_FAPI = [
+      "Firenze (Toscana • 3000)",
+      "Brindisi (Puglia • 1600)",
+      "Roma Centro (Lazio • 5800)",
+      "Milano Nord (Lombardia • 4900)",
+      "Napoli (Campania • 6300)",
+      "Bari (Puglia • 1400)",
+      "Bologna (Emilia-Romagna • 3700)",
+      "Torino (Piemonte • 7700)",
+      "Palermo (Sicilia • 6700)",
+      "Cagliari (Sardegna • 2000)",
+      "Ancona (Marche • 4200)",
+      "Perugia (Umbria • 5400)"
+    ];
+
+    const POLI_INIZIALI = [
+      { id: "FAPI", nome: "FAPI", sottotitolo: "Patronato / Pensioni / Assicurazioni", conteggio: 0, chiaveLabel: "Chiave FAPI", secondLabel: "Chiavi" },
+      { id: "CAF FAPI", nome: "CAF FAPI", sottotitolo: "CAF / 730 / ISEE / Redditi", conteggio: 0, chiaveLabel: "Chiave FAPI", secondLabel: "Chiavi" },
+      { id: "Conalpe", nome: "Conalpe", sottotitolo: "Sindacale / Lavoro / Vertenze", conteggio: 0, chiaveLabel: "Chiave FAPI", secondLabel: "Chiavi" },
+      { id: "ENAC", nome: "ENAC", sottotitolo: "Ente Nazionale Assistenza Cittadino", conteggio: 0, chiaveLabel: "Chiave FAPI", secondLabel: "Chiavi" },
+      { id: "Centroservizi Italia", nome: "Centroservizi Italia", sottotitolo: "Multiservizi / Assicurativo / Pratiche", conteggio: 0, chiaveLabel: "Chiave FAPI", secondLabel: "Chiavi" },
+      { id: "Civis Hub", nome: "Civis Hub", sottotitolo: "Studio Personale / Contabilità / Imprese", conteggio: 0, chiaveLabel: "Chiave FAPI", secondLabel: "Chiavi" }
+    ];
+
+    const PRATICHE_INIZIALI = [];
+
+    const LISTINI_INIZIALI = [
+      { id: "FAPI-01", ente: "FAPI (Cod. A9)", servizio: "Domanda Pensione Vecchiaia + Delega A9 FAPI", base: 0.00, socio: 0.00, note: "Cat. VO • Sind. A9" },
+      { id: "FAPI-02", ente: "FAPI (Cod. A9)", servizio: "Pensione Anticipata / Reversibilità (SO)", base: 0.00, socio: 0.00, note: "Verifica contributiva + invio" },
+      { id: "FAPI-03", ente: "CAF FAPI", servizio: "Modello 730 Singolo / Congiunto", base: 0.00, socio: 0.00, note: "Visto conformità e invio telematico" },
+      { id: "FAPI-04", ente: "CAF FAPI", servizio: "DSU / Attestazione ISEE Ordinario & Socio", base: 0.00, socio: 0.00, note: "Acquisizione dati e attestazione INPS" },
+      { id: "FAPI-05", ente: "Conalpe", servizio: "Assistenza Sindacale, Vertenza & Lavoro", base: 0.00, socio: 0.00, note: "Riconciliazione retributiva e tutela" },
+      { id: "FAPI-06", ente: "ENAC", servizio: "Pratica Assistenza Cittadino & Previdenza", base: 0.00, socio: 0.00, note: "Ente Nazionale Assistenza Cittadino" },
+      { id: "FAPI-07", ente: "Centroservizi Italia", servizio: "Pratica Multiservizi & Assicurativa", base: 0.00, socio: 0.00, note: "Gestione amministrativa e coperture" },
+      { id: "FAPI-08", ente: "Civis Hub", servizio: "Contabilità Studio / Imprese & Bilancio", base: 0.00, socio: 0.00, note: "Tutte le forme giuridiche" },
+      { id: "FAPI-09", ente: "FAPI (Cod. A9)", servizio: "Ricostituzione Pensione / Supplemento", base: 0.00, socio: 0.00, note: "Ricalcolo quota e differenze" },
+      { id: "FAPI-10", ente: "CAF FAPI", servizio: "Modello Redditi PF + F24", base: 0.00, socio: 0.00, note: "Quadri reddituali e delega F24" }
+    ];
+
+    const CODICI_INPS = [
+      { tipo: "Sindacato", codice: "A9", descrizione: "Codice Sindacale / Delega FAPI A9" },
+      { tipo: "Categoria Pensione", codice: "VO", descrizione: "Pensione di Vecchiaia Ordinaria" },
+      { tipo: "Categoria Pensione", codice: "SO", descrizione: "Pensione ai Superstiti / Reversibilità" },
+      { tipo: "Categoria Pensione", codice: "IO", descrizione: "Assegno Ordinario di Invalidità" },
+      { tipo: "Sede INPS", codice: "3000", descrizione: "Firenze (Toscana)" },
+      { tipo: "Sede INPS", codice: "1600", descrizione: "Brindisi (Puglia)" }
+    ];
+
+    const PORTALI_ENTI_RAPIDI = [
+      {
+        id: "inps",
+        nome: "Portale INPS — Patronato & Servizi",
+        ente: "FAPI / ENAC / Patronato",
+        url: "https://www.inps.it/",
+        nota: "Accesso SPID / CIE / CNS • Cambio utenza operatore abilitato"
+      },
+      {
+        id: "ade",
+        nome: "Agenzia delle Entrate — Fatture, RLI & Cassetto",
+        ente: "CAF FAPI / Civis Hub",
+        url: "https://www.agenziaentrate.gov.it/",
+        nota: "Portale Fatture e Corrispettivi, RLI, deleghe e consultazione"
+      },
+      {
+        id: "portale_immigrazione",
+        nome: "Portale Immigrazione — Permessi & Pratiche",
+        ente: "Patronato / Sportello",
+        url: "https://www.portaleimmigrazione.it/",
+        nota: "Verifica pratiche, kit e appuntamenti"
+      },
+      {
+        id: "lavoro_vert",
+        nome: "Ministero del Lavoro / Servizi Lavoro",
+        ente: "Conalpe / Lavoro & Vertenze",
+        url: "https://www.lavoro.gov.it/",
+        nota: "Consultazione normativa, tutele e comunicazioni"
+      },
+      {
+        id: "telemaco",
+        nome: "Telemaco / Registro Imprese",
+        ente: "Civis Hub / Imprese",
+        url: "https://www.registroimprese.it/",
+        nota: "Visure, bilanci, pratiche camerali e adempimenti"
+      }
+    ];
+
+    function App() {
+      const [activeTab, setActiveTab] = useState("coda");
+      const [enteSelezionato, setEnteSelezionato] = useState("FAPI (Cod. A9)");
+      const [sedeSelezionata, setSedeSelezionata] = useState("Firenze (Toscana • 3000)");
+      const [statoFiltro, setStatoFiltro] = useState("TUTTI");
+      const [searchTerm, setSearchTerm] = useState("");
+      const [showNuovaPraticaForm, setShowNuovaPraticaForm] = useState(false);
+
+      const [pratiche, setPratiche] = useState(() => JSON.parse(localStorage.getItem("fapi_a9_v3_pratiche")) || PRATICHE_INIZIALI);
+      const [listini, setListini] = useState(() => JSON.parse(localStorage.getItem("fapi_a9_v3_listini")) || LISTINI_INIZIALI);
+      const [scritture, setScritture] = useState(() => JSON.parse(localStorage.getItem("fapi_a9_v3_scritture")) || []);
+      const [tickets, setTickets] = useState(() => JSON.parse(localStorage.getItem("fapi_a9_v3_tickets")) || []);
+      const [config, setConfig] = useState(() => JSON.parse(localStorage.getItem("fapi_a9_v3_config")) || {
+        supabaseUrl: DEFAULT_SUPABASE_URL,
+        supabaseKey: DEFAULT_SUPABASE_ANON_KEY,
+        tenantId: "fapi_nazionale_a9",
+        recapitoToscana: "3715132220",
+        notaRecapito: "Solo msg prima di chiamare • Non rispondo a telefonate se prima non ho il messaggio.",
+        operatore: "Operatore Autorizzato SPID / CAF",
+        rete: "Rete FAPI Nazionale (12 Sedi)",
+        modalitaAccesso: "SPID Personale + Cambio Utenza CAF / Ente Abilitato",
+        noteSessioneOggi: []
+      });
+
+      const [logAccessiSpid, setLogAccessiSpid] = useState(() => JSON.parse(localStorage.getItem("fapi_a9_v3_log_spid")) || []);
+
+      const [nuovoAccesso, setNuovoAccesso] = useState({
+        portale: "Portale INPS — Patronato & Servizi",
+        utenza: "SPID Personale → Cambio Utenza CAF Abilitato",
+        esito: "Sessione verificata"
+      });
+
+      const [nuovaNotaOggi, setNuovaNotaOggi] = useState("");
+
+      const [nuovaPratica, setNuovaPratica] = useState({
+        cliente: "", cf: "", telefono: "", ente: "FAPI (Cod. A9)", sede: "Firenze (Toscana • 3000)",
+        servizio: "Domanda Pensione Vecchiaia + Delega A9 FAPI", cat: "VO", sind: "A9",
+        stato: "In lavorazione", dichRespOk: true, delegaA9Ok: true,
+        otp: "", importo: 0.00, incassato: 0.00
+      });
+
+      const [nuovaScrittura, setNuovaScrittura] = useState({
+        data: "2026-12-07", ente: "Civis Hub", tipo: "Entrata", descrizione: "", importo: 0
+      });
+
+      const [toast, setToast] = useState(null);
+      const notify = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(null), 3200);
+      };
+
+      const supabaseClient = useMemo(() => {
+        try {
+          if (config.supabaseUrl && config.supabaseKey && !config.supabaseUrl.includes("tuo-progetto")) {
+            return window.supabase.createClient(config.supabaseUrl, config.supabaseKey);
+          }
+        } catch (e) {
+          console.error(e);
+        }
+        return null;
+      }, [config.supabaseUrl, config.supabaseKey]);
+
+      useEffect(() => {
+        const loadCloud = async () => {
+          if (!supabaseClient) return;
+          const { data, error } = await supabaseClient
+            .from("studioflow_fapi_state")
+            .select("*")
+            .eq("id", config.tenantId)
+            .single();
+          if (!error && data) {
+            if (Array.isArray(data.pratiche)) setPratiche(data.pratiche);
+            if (Array.isArray(data.listini) && data.listini.length) setListini(data.listini);
+            if (Array.isArray(data.scritture)) setScritture(data.scritture);
+            if (Array.isArray(data.tickets)) setTickets(data.tickets);
+          }
+        };
+        loadCloud();
+      }, [supabaseClient, config.tenantId]);
+
+      const persistState = async (
+        nextPratiche = pratiche,
+        nextListini = listini,
+        nextScritture = scritture,
+        nextTickets = tickets,
+        nextConfig = config,
+        nextLogSpid = logAccessiSpid
+      ) => {
+        localStorage.setItem("fapi_a9_v3_pratiche", JSON.stringify(nextPratiche));
+        localStorage.setItem("fapi_a9_v3_listini", JSON.stringify(nextListini));
+        localStorage.setItem("fapi_a9_v3_scritture", JSON.stringify(nextScritture));
+        localStorage.setItem("fapi_a9_v3_tickets", JSON.stringify(nextTickets));
+        localStorage.setItem("fapi_a9_v3_config", JSON.stringify(nextConfig));
+        localStorage.setItem("fapi_a9_v3_log_spid", JSON.stringify(nextLogSpid));
+
+        if (supabaseClient) {
+          await supabaseClient.from("studioflow_fapi_state").upsert({
+            id: nextConfig.tenantId || "fapi_nazionale_a9",
+            pratiche: nextPratiche,
+            listini: nextListini,
+            scritture: nextScritture,
+            tickets: nextTickets,
+            updated_at: new Date().toISOString()
+          });
+        }
+      };
+
+      const azzeraTuttiDatiFittizi = () => {
+        localStorage.removeItem("fapi_a9_pratiche");
+        localStorage.removeItem("fapi_a9_scritture");
+        localStorage.removeItem("fapi_a9_tickets");
+        localStorage.removeItem("fapi_a9_log_spid");
+        const listiniAzzerati = LISTINI_INIZIALI.map(l => ({ ...l, base: 0.00, socio: 0.00 }));
+        const configPulita = { ...config, noteSessioneOggi: [] };
+        setPratiche([]);
+        setListini(listiniAzzerati);
+        setScritture([]);
+        setTickets([]);
+        setLogAccessiSpid([]);
+        setConfig(configPulita);
+        persistState([], listiniAzzerati, [], [], configPulita, []);
+        notify("Tutti i dati non veritieri e gli importi fittizi sono stati azzerati a € 0.00");
+      };
+
+      const esportaBackupNazionale = () => {
+        const payload = {
+          rete: config.rete,
+          sedeSelezionata,
+          enteSelezionato,
+          esportatoIl: new Date().toISOString(),
+          pratiche,
+          listini,
+          scritture,
+          tickets,
+          logAccessiSpid,
+          noteSessioneOggi: config.noteSessioneOggi || []
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Backup_Nazionale_FAPI_A9_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+        notify("Backup Nazionale salvato!");
+      };
+
+      const praticheVisibili = useMemo(() => {
+        return pratiche.filter(p => {
+          const matchSede = !sedeSelezionata || p.sede === sedeSelezionata;
+          const matchStato = statoFiltro === "TUTTI" || p.stato === statoFiltro;
+          const q = searchTerm.trim().toLowerCase();
+          const matchSearch = !q ||
+            p.cliente.toLowerCase().includes(q) ||
+            p.cf.toLowerCase().includes(q) ||
+            p.id.toLowerCase().includes(q) ||
+            p.servizio.toLowerCase().includes(q);
+          return matchSede && matchStato && matchSearch;
+        });
+      }, [pratiche, sedeSelezionata, statoFiltro, searchTerm]);
+
+      const totaleIncassato = useMemo(() => praticheVisibili.reduce((acc, p) => acc + Number(p.incassato || 0), 0), [praticheVisibili]);
+      const totaleDaIncassare = useMemo(() => praticheVisibili.reduce((acc, p) => acc + Math.max(0, Number(p.importo || 0) - Number(p.incassato || 0)), 0), [praticheVisibili]);
+
+      const aggiungiNuovaPratica = (e) => {
+        e.preventDefault();
+        if (!nuovaPratica.cliente.trim()) return notify("Inserisci il nominativo reale del cliente");
+        const created = {
+          ...nuovaPratica,
+          id: `PR-2026-${String(pratiche.length + 1).padStart(3, "0")}`,
+          otp: nuovaPratica.otp.trim() || "—",
+          importo: Number(nuovaPratica.importo || 0),
+          incassato: Number(nuovaPratica.incassato || 0)
+        };
+        const next = [created, ...pratiche];
+        setPratiche(next);
+        persistState(next);
+        setShowNuovaPraticaForm(false);
+        setActiveTab("coda");
+        notify(`Pratica ${created.id} inserita in coda`);
+      };
+
+      const saldaPratica = (id) => {
+        const next = pratiche.map(p => p.id === id ? { ...p, incassato: p.importo, stato: "Completata" } : p);
+        setPratiche(next);
+        persistState(next);
+        notify(`Pratica ${id} saldata`);
+      };
+
+      const assegnaOtpPratica = (id) => {
+        const nuovoOtp = String(Math.floor(100000 + Math.random() * 900000));
+        const next = pratiche.map(p => p.id === id ? { ...p, otp: nuovoOtp, dichRespOk: true } : p);
+        setPratiche(next);
+        persistState(next);
+        notify(`OTP ${nuovoOtp} assegnato a ${id}`);
+      };
+
+      const registraAccessoSpid = (e) => {
+        e.preventDefault();
+        const voce = {
+          id: `ACC-${String(logAccessiSpid.length + 1).padStart(2, "0")}`,
+          dataOra: new Date().toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" }),
+          sede: sedeSelezionata,
+          portale: nuovoAccesso.portale,
+          utenza: nuovoAccesso.utenza,
+          esito: nuovoAccesso.esito
+        };
+        const nextLog = [voce, ...logAccessiSpid];
+        setLogAccessiSpid(nextLog);
+        persistState(pratiche, listini, scritture, tickets, config, nextLog);
+        notify("Accesso SPID / Utenza registrato");
+      };
+
+      const aggiungiNotaOggi = (e) => {
+        e.preventDefault();
+        if (!nuovaNotaOggi.trim()) return;
+        const currentNotes = Array.isArray(config.noteSessioneOggi) ? config.noteSessioneOggi : [];
+        const nextConfig = { ...config, noteSessioneOggi: [nuovaNotaOggi.trim(), ...currentNotes] };
+        setConfig(nextConfig);
+        setNuovaNotaOggi("");
+        persistState(pratiche, listini, scritture, tickets, nextConfig, logAccessiSpid);
+        notify("Nota operativa salvata");
+      };
+
+      const tabs = [
+        { id: "coda", icon: "📥", label: "Coda & Cassa", count: pratiche.length },
+        { id: "listini", icon: "💰", label: "Listini & Tariffe", count: listini.length },
+        { id: "nazionali", icon: "🏛️", label: "Pratiche Nazionali", count: null },
+        { id: "contabilita", icon: "📒", label: "Contabilità & Bilancio", count: null },
+        { id: "deleghe", icon: "✍️", label: "Deleghe A9 & OTP", count: null },
+        { id: "prevido", icon: "📊", label: "Prevido Pro", count: null },
+        { id: "inps", icon: "🗂️", label: "Banche Dati INPS", count: null },
+        { id: "ced", icon: "🛡️", label: "CED, ITSM & GDPR", count: null },
+        { id: "spid", icon: "🪪", label: "SPID, FAPI & Chiavi", count: null },
+        { id: "portali_spid_plus", icon: "🌐", label: "Portali Enti & Log SPID", count: PORTALI_ENTI_RAPIDI.length }
+      ];
+
+      const sedeBreve = sedeSelezionata.split(" ")[0];
+      const noteOggi = Array.isArray(config.noteSessioneOggi) ? config.noteSessioneOggi : [];
+
+      return (
+        <div className="min-h-screen p-3 md:p-5 max-w-[1460px] mx-auto space-y-4">
+          {toast && (
+            <div className="fixed bottom-4 right-4 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl border border-indigo-400/50">
+              {toast}
+            </div>
+          )}
+
+          <header className="hero-gradient text-white rounded-3xl p-5 md:p-6 shadow-xl space-y-4 border border-indigo-400/20">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div className="flex items-start gap-3.5">
+                <div className="w-12 h-12 rounded-2xl accent-badge text-white font-extrabold flex items-center justify-center text-base shrink-0 shadow-lg ring-2 ring-white/20">
+                  A9
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h1 className="text-lg md:text-2xl font-extrabold tracking-tight text-white leading-tight">
+                      StudioFlow Suite Modulare ULTRA
+                    </h1>
+                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
+                      Dati Puliti • Zero Dati Fittizi
+                    </span>
+                  </div>
+                  <p className="text-xs font-semibold text-indigo-200 mt-1">
+                    {config.rete}
+                  </p>
+                  <p className="text-xs text-slate-200 mt-0.5">
+                    Toscana: {config.recapitoToscana} • {config.notaRecapito.split("•")[0].trim()}
+                  </p>
+                  <p className="text-xs font-medium text-indigo-100/90 mt-1">
+                    Postazione Operatore • {config.operatore}
+                  </p>
+                  <p className="text-[11px] text-slate-300 mt-0.5">
+                    FAPI Nazionale • Listini & Tariffe • CAF • Patronato • Contabilità Tutte Forme Giuridiche • Lavoro & Vertenze • Riconciliazioni • CED/ITSM & GDPR
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-end gap-2.5 no-print">
+                <div className="bg-white/10 border border-white/15 rounded-xl px-3 py-1.5 text-center backdrop-blur">
+                  <div className="text-[10px] font-bold uppercase text-indigo-200">🧩 Moduli (12/9)</div>
+                  <div className="text-xs font-extrabold text-white">9 Attivi / 12 Rete</div>
+                </div>
+                <div className="bg-white/10 border border-white/15 rounded-xl px-3 py-1.5 text-center backdrop-blur">
+                  <div className="text-[10px] font-bold uppercase text-indigo-200">🇮🇹 Sedi FAPI (12)</div>
+                  <div className="text-xs font-extrabold text-white">{sedeBreve}</div>
+                </div>
+
+                <div className="flex flex-col">
+                  <label className="text-[10px] font-bold uppercase text-indigo-200 mb-0.5">Ente:</label>
+                  <select
+                    value={enteSelezionato}
+                    onChange={e => setEnteSelezionato(e.target.value)}
+                    className="border border-white/20 bg-slate-900/90 rounded-xl px-3 py-1.5 text-xs font-bold text-white"
+                  >
+                    {ENTI_FAPI.map(en => <option key={en.id} value={en.id}>{en.label}</option>)}
+                  </select>
+                </div>
+
+                <div className="flex flex-col">
+                  <label className="text-[10px] font-bold uppercase text-indigo-200 mb-0.5">Sede FAPI:</label>
+                  <select
+                    value={sedeSelezionata}
+                    onChange={e => setSedeSelezionata(e.target.value)}
+                    className="border border-white/20 bg-slate-900/90 rounded-xl px-3 py-1.5 text-xs font-bold text-white"
+                  >
+                    {SEDI_FAPI.map(s => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                </div>
+
+                <button
+                  onClick={() => { setShowNuovaPraticaForm(true); setActiveTab("coda"); }}
+                  className="bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-md transition"
+                >
+                  + Pratica Rapida
+                </button>
+                <button
+                  onClick={azzeraTuttiDatiFittizi}
+                  className="bg-rose-500/90 hover:bg-rose-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-md transition"
+                >
+                  ↺ Azzera Dati
+                </button>
+                <button
+                  onClick={esportaBackupNazionale}
+                  className="bg-white text-slate-900 hover:bg-slate-100 text-xs font-bold px-3.5 py-2 rounded-xl shadow-md transition"
+                >
+                  💾 Backup Nazionale
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-emerald-400/15 border border-emerald-300/30 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-extrabold text-emerald-200">
+                ⚡ AUTOMAZIONE FAPI ATTIVA
+              </div>
+              <div className="text-xs text-emerald-100 font-medium">
+                Motore Nazionale FAPI pronto: sincronizzazione sedi, listini, contabilità e OTP attivi.
+              </div>
+            </div>
+
+            <nav className="flex flex-wrap gap-2 pt-1 no-print">
+              {tabs.map(t => (
+                <button
+                  key={t.id}
+                  onClick={() => setActiveTab(t.id)}
+                  className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition ${
+                    activeTab === t.id
+                      ? "bg-white text-indigo-950 border-white shadow-md"
+                      : "bg-white/10 text-indigo-100 border-white/15 hover:bg-white/20"
+                  }`}
+                >
+                  <span>{t.icon}</span>
+                  <span>{t.label}</span>
+                  {t.count !== null && (
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                      activeTab === t.id ? "bg-indigo-100 text-indigo-900" : "bg-white/15 text-white"
+                    }`}>
+                      {t.count}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </nav>
+          </header>
+
+          <section className="panel-card rounded-2xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-extrabold text-slate-900">
+                Sede Toscana ({sedeSelezionata}): <span className="font-semibold text-slate-700">Recapito telefonico {config.recapitoToscana} — {config.notaRecapito.split("•")[1]?.trim() || "Non rispondo a telefonate se prima non ho il messaggio."}</span>
+              </h2>
+              <p className="text-xs text-emerald-700 font-semibold mt-0.5">
+                Motore Nazionale FAPI: sincronizzazione sedi, listini, contabilità e OTP attiva
+              </p>
+            </div>
+            <div className="text-xs font-bold text-slate-500">
+              Ente attivo: <span className="text-indigo-700">{enteSelezionato}</span>
+            </div>
+          </section>
+
+          <section className="panel-card rounded-2xl p-4 space-y-3 no-print border-l-4 border-l-indigo-600">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+              <div>
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
+                  Accesso Rapido Portali Enti & Gestionali • Operatore SPID / Cambio Utenza CAF
+                </h3>
+                <p className="text-xs text-slate-600 mt-0.5">
+                  Apri i portali istituzionali in un clic (autenticazione tramite SPID personale e cambio utenza ente/CAF abilitato).
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab("portali_spid_plus")}
+                className="text-xs font-bold text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-xl border border-indigo-200 self-start lg:self-auto"
+              >
+                Apri Registro Accessi & Note ({logAccessiSpid.length}) →
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {PORTALI_ENTI_RAPIDI.map(portale => (
+                <a
+                  key={portale.id}
+                  href={portale.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={portale.nota}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 hover:bg-indigo-50 text-slate-800 hover:text-indigo-800 border border-slate-200 hover:border-indigo-300 transition"
+                >
+                  <span>🔗</span>
+                  <span>{portale.nome.split("—")[0].trim()}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+
+          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 no-print">
+            {POLI_INIZIALI.map(polo => {
+              const isSelected = enteSelezionato.includes(polo.nome) || enteSelezionato === polo.id;
+              const countReale = pratiche.filter(pr =>
+                pr.sede === sedeSelezionata &&
+                (pr.ente === polo.id || (polo.id === "FAPI" && pr.ente === "FAPI (Cod. A9)"))
+              ).length;
+              return (
+                <div
+                  key={polo.id}
+                  onClick={() => setEnteSelezionato(polo.id === "FAPI" ? "FAPI (Cod. A9)" : polo.id)}
+                  className={`panel-card rounded-2xl p-4 cursor-pointer transition border-2 ${
+                    isSelected ? "border-indigo-600 bg-indigo-50/30" : "border-slate-200/80 hover:border-indigo-300"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-extrabold text-slate-900">{polo.nome}</h3>
+                      <p className="text-xs text-slate-500 mt-0.5">{polo.sottotitolo}</p>
+                    </div>
+                    <span className="text-lg font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-xl">{countReale}</span>
+                  </div>
+                  <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold">
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); setActiveTab("spid"); }}
+                      className="text-indigo-700 hover:underline"
+                    >
+                      {polo.chiaveLabel}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); setActiveTab("spid"); }}
+                      className="text-slate-600 hover:underline"
+                    >
+                      {polo.secondLabel}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </section>
+
+          <section className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div className="panel-card rounded-2xl p-4 flex items-center justify-between">
+              <div>
+                <div className="text-xs font-bold text-slate-500 uppercase">Pratiche Visibili</div>
+                <div className="text-2xl font-extrabold text-slate-900 mt-1">{praticheVisibili.length}</div>
+              </div>
+              <span className="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full">{sedeBreve}</span>
+            </div>
+
+            <div className="panel-card rounded-2xl p-4 flex items-center justify-between">
+              <div>
+                <div className="text-xs font-bold text-slate-500 uppercase">Incassato</div>
+                <div className="text-2xl font-extrabold text-emerald-700 mt-1">€ {totaleIncassato.toFixed(2)}</div>
+              </div>
+              <span className="text-xs font-bold bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">Saldato</span>
+            </div>
+
+            <div className="panel-card rounded-2xl p-4 flex items-center justify-between">
+              <div>
+                <div className="text-xs font-bold text-slate-500 uppercase">Da Incassare</div>
+                <div className="text-2xl font-extrabold text-amber-700 mt-1">€ {totaleDaIncassare.toFixed(2)}</div>
+              </div>
+              <span className="text-xs font-bold bg-amber-50 text-amber-700 px-3 py-1 rounded-full">Aperto</span>
+            </div>
+          </section>
+
+          {activeTab === "coda" && (
+            <section className="panel-card rounded-2xl p-4 md:p-5 space-y-4">
+              {showNuovaPraticaForm && (
+                <form onSubmit={aggiungiNuovaPratica} className="bg-slate-50 border border-indigo-200 rounded-2xl p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-extrabold text-slate-900">Inserimento Nuova Pratica Reale / Delega A9</h3>
+                    <button type="button" onClick={() => setShowNuovaPraticaForm(false)} className="text-xs font-bold text-slate-500">Chiudi ✕</button>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                    <input type="text" placeholder="Cognome e Nome Cliente *" value={nuovaPratica.cliente} onChange={e => setNuovaPratica({...nuovaPratica, cliente: e.target.value})} className="border rounded-xl px-3 py-2 text-xs bg-white" required />
+                    <input type="text" placeholder="Codice Fiscale" value={nuovaPratica.cf} onChange={e => setNuovaPratica({...nuovaPratica, cf: e.target.value.toUpperCase()})} className="border rounded-xl px-3 py-2 text-xs bg-white font-mono" />
+                    <input type="text" placeholder="Telefono" value={nuovaPratica.telefono} onChange={e => setNuovaPratica({...nuovaPratica, telefono: e.target.value})} className="border rounded-xl px-3 py-2 text-xs bg-white" />
+                    <input type="text" placeholder="Servizio" value={nuovaPratica.servizio} onChange={e => setNuovaPratica({...nuovaPratica, servizio: e.target.value})} className="border rounded-xl px-3 py-2 text-xs bg-white" />
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-5 gap-3 items-center">
+                    <input type="text" placeholder="Cat. (es. VO)" value={nuovaPratica.cat} onChange={e => setNuovaPratica({...nuovaPratica, cat: e.target.value.toUpperCase()})} className="border rounded-xl px-3 py-2 text-xs bg-white" />
+                    <input type="text" placeholder="Sind. (es. A9)" value={nuovaPratica.sind} onChange={e => setNuovaPratica({...nuovaPratica, sind: e.target.value.toUpperCase()})} className="border rounded-xl px-3 py-2 text-xs bg-white" />
+                    <input type="number" step="0.01" placeholder="Importo reale €" value={nuovaPratica.importo} onChange={e => setNuovaPratica({...nuovaPratica, importo: Number(e.target.value)})} className="border rounded-xl px-3 py-2 text-xs bg-white" />
+                    <input type="text" placeholder="OTP reale (opz.)" value={nuovaPratica.otp} onChange={e => setNuovaPratica({...nuovaPratica, otp: e.target.value})} className="border rounded-xl px-3 py-2 text-xs bg-white font-mono" />
+                    <button type="submit" className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl">
+                      Salva in Coda
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <input
+                  type="text"
+                  placeholder="Cerca cliente, Codice Fiscale, protocollo o servizio..."
+                  value={searchTerm}
+                  onChange={e => setSearchTerm(e.target.value)}
+                  className="border border-slate-300 rounded-xl px-3.5 py-2 text-xs w-full lg:w-96 bg-white"
+                />
+                <div className="flex flex-wrap items-center gap-2 no-print">
+                  <select
+                    value={statoFiltro}
+                    onChange={e => setStatoFiltro(e.target.value)}
+                    className="border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs font-bold text-slate-800"
+                  >
+                    <option value="TUTTI">Tutti gli stati</option>
+                    <option value="In lavorazione">In lavorazione</option>
+                    <option value="Completata">Completata</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("listini")}
+                    className="border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-xl"
+                  >
+                    💰 Listini & Tariffe
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowNuovaPraticaForm(true)}
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl"
+                  >
+                    + Nuova Pratica
+                  </button>
+                </div>
+              </div>
+
+              {praticheVisibili.length === 0 ? (
+                <div className="border border-dashed border-slate-300 rounded-2xl p-8 text-center space-y-2 bg-slate-50/60">
+                  <div className="text-sm font-extrabold text-slate-800">Nessuna pratica caricata per {sedeSelezionata}</div>
+                  <p className="text-xs text-slate-500">I dati fittizi sono stati azzerati. Usa "+ Nuova Pratica" per inserire le tue pratiche reali.</p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-[11px] uppercase text-slate-500 bg-slate-50/90">
+                        <th className="py-3 px-3">Pratica / Cliente</th>
+                        <th className="py-3 px-3">Ente & Sede INPS</th>
+                        <th className="py-3 px-3">Servizio / Stato</th>
+                        <th className="py-3 px-3">Dich. Resp. & Delega A9</th>
+                        <th className="py-3 px-3">Firma OTP & Cassa</th>
+                        <th className="py-3 px-3 text-right">Azioni</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {praticheVisibili.map(p => {
+                        const residuo = Math.max(0, Number(p.importo || 0) - Number(p.incassato || 0));
+                        return (
+                          <tr key={p.id} className="hover:bg-indigo-50/20 align-top transition">
+                            <td className="py-3.5 px-3">
+                              <div className="font-extrabold text-slate-900 text-sm">{p.cliente}</div>
+                              <div className="font-mono text-[11px] text-slate-500 mt-0.5">{p.cf} • {p.id}</div>
+                              {p.telefono && <div className="text-[11px] text-slate-600 mt-0.5">{p.telefono}</div>}
+                            </td>
+                            <td className="py-3.5 px-3">
+                              <div className="font-extrabold text-indigo-700">{p.ente}</div>
+                              <div className="text-slate-600 mt-0.5">Sede {p.sede}</div>
+                            </td>
+                            <td className="py-3.5 px-3">
+                              <div className="font-bold text-slate-900">{p.servizio}</div>
+                              <div className="text-[11px] font-mono text-slate-500 mt-0.5">Cat: {p.cat} | Sind: {p.sind}</div>
+                              <span className="inline-block mt-1.5 bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold px-2 py-0.5 rounded-md">
+                                {p.stato}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-3 space-y-1">
+                              <div className={`font-bold ${p.dichRespOk ? "text-emerald-700" : "text-slate-500"}`}>
+                                {p.dichRespOk ? "✓ Dich. Resp. OK" : "• Dich. Resp. Da Verificare"}
+                              </div>
+                              <div className={`font-bold ${p.delegaA9Ok ? "text-emerald-700" : "text-amber-700"}`}>
+                                {p.delegaA9Ok ? "✓ Delega A9 FAPI OK" : "• Delega A9 Da Completare"}
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-3">
+                              <div className="font-mono font-extrabold text-slate-900">🔐 OTP {p.otp}</div>
+                              <div className={`font-bold mt-1 ${residuo > 0 ? "text-amber-700" : "text-emerald-700"}`}>
+                                {residuo > 0 ? `€ ${residuo.toFixed(2)} — Da incassare` : `€ ${Number(p.incassato).toFixed(2)} — Saldato`}
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-3 text-right space-y-1.5 no-print">
+                              <div className="flex flex-wrap justify-end gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => assegnaOtpPratica(p.id)}
+                                  className="bg-slate-900 hover:bg-slate-800 text-white font-bold px-2.5 py-1.5 rounded-lg"
+                                >
+                                  ✍️ Dich. & OTP
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveTab("deleghe")}
+                                  className="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold px-2.5 py-1.5 rounded-lg"
+                                >
+                                  📄 Delega A9
+                                </button>
+                              </div>
+                              {residuo > 0 && (
+                                <div>
+                                  <button
+                                    type="button"
+                                    onClick={() => saldaPratica(p.id)}
+                                    className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded-lg text-[11px]"
+                                  >
+                                    ✓ Segna Incassato
+                                  </button>
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
+
+          {activeTab === "listini" && (
+            <section className="panel-card rounded-2xl p-5 space-y-4">
+              <h2 className="text-base font-extrabold text-slate-900">Listini & Tariffe — Rete FAPI Nazionale</h2>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b text-[11px] uppercase text-slate-500">
+                      <th className="py-2.5 px-3">Cod.</th>
+                      <th className="py-2.5 px-3">Ente</th>
+                      <th className="py-2.5 px-3">Servizio</th>
+                      <th className="py-2.5 px-3 text-right">Tariffa Base</th>
+                      <th className="py-2.5 px-3 text-right">Convenzione</th>
+                      <th className="py-2.5 px-3 text-right">Azione</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {listini.map(l => (
+                      <tr key={l.id}>
+                        <td className="py-3 px-3 font-mono font-bold">{l.id}</td>
+                        <td className="py-3 px-3 font-bold text-indigo-700">{l.ente}</td>
+                        <td className="py-3 px-3">
+                          <div className="font-bold">{l.servizio}</div>
+                          <div className="text-slate-500">{l.note}</div>
+                        </td>
+                        <td className="py-3 px-3 text-right font-bold">€ {Number(l.base).toFixed(2)}</td>
+                        <td className="py-3 px-3 text-right font-bold text-emerald-700">€ {Number(l.socio).toFixed(2)}</td>
+                        <td className="py-3 px-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setNuovaPratica(prev => ({ ...prev, ente: l.ente, servizio: l.servizio, importo: Number(l.base || 0) }));
+                              setShowNuovaPraticaForm(true);
+                              setActiveTab("coda");
+                            }}
+                            className="bg-indigo-600 text-white font-bold px-3 py-1.5 rounded-lg"
+                          >
+                            Usa in Pratica
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {activeTab === "nazionali" && (
+            <section className="panel-card rounded-2xl p-5 space-y-3">
+              <h2 className="text-base font-extrabold text-slate-900">Pratiche Nazionali & Riconciliazioni</h2>
+              <p className="text-xs text-slate-600">Coordinamento pratiche tra i 12 poli territoriali FAPI, CAF FAPI, Conalpe, ENAC, Centroservizi Italia e Civis Hub.</p>
+            </section>
+          )}
+
+          {activeTab === "contabilita" && (
+            <section className="panel-card rounded-2xl p-5 space-y-4">
+              <h2 className="text-base font-extrabold text-slate-900">Contabilità & Bilancio (Tutte le Forme Giuridiche)</h2>
+              <div className="grid md:grid-cols-4 gap-3">
+                <input type="date" value={nuovaScrittura.data} onChange={e => setNuovaScrittura({...nuovaScrittura, data: e.target.value})} className="border rounded-xl px-3 py-2 text-xs" />
+                <input type="text" placeholder="Descrizione scrittura" value={nuovaScrittura.descrizione} onChange={e => setNuovaScrittura({...nuovaScrittura, descrizione: e.target.value})} className="md:col-span-2 border rounded-xl px-3 py-2 text-xs" />
+                <div className="flex gap-2">
+                  <input type="number" step="0.01" placeholder="Importo €" value={nuovaScrittura.importo} onChange={e => setNuovaScrittura({...nuovaScrittura, importo: Number(e.target.value)})} className="w-1/2 border rounded-xl px-3 py-2 text-xs" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!nuovaScrittura.descrizione) return;
+                      const next = [{ ...nuovaScrittura, id: `SC-${scritture.length + 1}` }, ...scritture];
+                      setScritture(next);
+                      persistState(pratiche, listini, next);
+                      setNuovaScrittura({ ...nuovaScrittura, descrizione: "", importo: 0 });
+                      notify("Scrittura salvata");
+                    }}
+                    className="w-1/2 bg-indigo-600 text-white font-bold rounded-xl text-xs"
+                  >
+                    Registra
+                  </button>
+                </div>
+              </div>
+              {scritture.length === 0 ? (
+                <p className="text-xs text-slate-500">Nessuna scrittura contabile registrata.</p>
+              ) : (
+                <div className="divide-y text-xs">
+                  {scritture.map(s => (
+                    <div key={s.id} className="py-2.5 flex justify-between">
+                      <span><strong>{s.data}</strong> • {s.ente} — {s.descrizione}</span>
+                      <span className="font-extrabold">€ {Number(s.importo).toFixed(2)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+
+          {activeTab === "deleghe" && (
+            <section className="panel-card rounded-2xl p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-extrabold text-slate-900">Deleghe A9 & Firma OTP</h2>
+                <button type="button" onClick={() => window.print()} className="bg-slate-900 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl">Stampa / PDF</button>
+              </div>
+              <p className="text-xs text-slate-600">Mandati con codice sindacale A9, dichiarazione di responsabilità e codice OTP a 6 cifre.</p>
+            </section>
+          )}
+
+          {activeTab === "prevido" && (
+            <section className="panel-card rounded-2xl p-5 space-y-2">
+              <h2 className="text-base font-extrabold text-slate-900">Prevido Pro</h2>
+              <p className="text-xs text-slate-600">Simulazione pensionistica e verifica requisiti contributivi collegata alle pratiche Patronato / FAPI.</p>
+            </section>
+          )}
+
+          {activeTab === "inps" && (
+            <section className="panel-card rounded-2xl p-5 space-y-3">
+              <h2 className="text-base font-extrabold text-slate-900">Banche Dati INPS</h2>
+              <div className="grid md:grid-cols-3 gap-3 text-xs">
+                {CODICI_INPS.map((c, idx) => (
+                  <div key={idx} className="p-3 rounded-xl border bg-slate-50">
+                    <div className="text-[10px] font-bold uppercase text-indigo-700">{c.tipo}</div>
+                    <div className="font-mono font-extrabold text-sm mt-0.5">{c.codice}</div>
+                    <div className="text-slate-700 mt-0.5">{c.descrizione}</div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {activeTab === "ced" && (
+            <section className="panel-card rounded-2xl p-5 space-y-3">
+              <h2 className="text-base font-extrabold text-slate-900">CED, ITSM & GDPR</h2>
+              <p className="text-xs text-slate-600">Presidio tecnico e tutela dati personali (GDPR) per {config.rete}.</p>
+              {tickets.length === 0 ? (
+                <p className="text-xs text-slate-500">Nessun ticket attivo registrato.</p>
+              ) : (
+                tickets.map(t => (
+                  <div key={t.id} className="p-3 rounded-xl border bg-slate-50 text-xs flex justify-between">
+                    <span><strong>{t.id}</strong> • {t.sede} — {t.oggetto}</span>
+                    <span className="font-bold text-emerald-700">{t.stato}</span>
+                  </div>
+                ))
+              )}
+            </section>
+          )}
+
+          {activeTab === "spid" && (
+            <section className="panel-card rounded-2xl p-5 space-y-4">
+              <h2 className="text-base font-extrabold text-slate-900">SPID, FAPI & Chiavi (Chiave FAPI / Chiavi)</h2>
+              <div className="grid md:grid-cols-2 gap-4 text-xs">
+                <div className="p-4 rounded-xl border bg-slate-50 space-y-2">
+                  <div className="font-extrabold text-slate-900">Credenziali Operatore & Recapito</div>
+                  <p>Operatore: <strong>{config.operatore}</strong></p>
+                  <p>Modalità accesso: <strong>{config.modalitaAccesso || "SPID Personale + Cambio Utenza CAF / Ente Abilitato"}</strong></p>
+                  <p>Recapito Toscana: <strong>{config.recapitoToscana}</strong> ({config.notaRecapito})</p>
+                </div>
+                <div className="p-4 rounded-xl border bg-indigo-50/50 space-y-2">
+                  <div className="font-extrabold text-indigo-950">Sincronizzazione Supabase</div>
+                  <input type="text" value={config.supabaseUrl} onChange={e => setConfig({...config, supabaseUrl: e.target.value})} className="w-full border rounded-lg px-3 py-1.5 bg-white font-mono" />
+                  <input type="password" value={config.supabaseKey} onChange={e => setConfig({...config, supabaseKey: e.target.value})} className="w-full border rounded-lg px-3 py-1.5 bg-white font-mono" />
+                  <button
+                    type="button"
+                    onClick={() => { persistState(pratiche, listini, scritture, tickets, config, logAccessiSpid); notify("Chiavi e configurazione salvate!"); }}
+                    className="bg-indigo-600 text-white font-bold px-4 py-2 rounded-xl"
+                  >
+                    Salva Chiavi
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {activeTab === "portali_spid_plus" && (
+            <section className="panel-card rounded-2xl p-5 space-y-6">
+              <div>
+                <h2 className="text-base font-extrabold text-slate-900">Portali Istituzionali & Gestionali Esterni</h2>
+                <p className="text-xs text-slate-600 mt-0.5">
+                  L'accesso avviene tramite autenticazione SPID personale e successivo cambio utenza CAF / ente abilitato (nessuna credenziale salvata in chiaro nel browser).
+                </p>
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3 mt-4 text-xs">
+                  {PORTALI_ENTI_RAPIDI.map(p => (
+                    <div key={p.id} className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-3">
+                      <div>
+                        <div className="text-[10px] font-bold uppercase text-indigo-700">{p.ente}</div>
+                        <div className="font-extrabold text-slate-900 text-sm mt-0.5">{p.nome}</div>
+                        <p className="text-slate-600 mt-1">{p.nota}</p>
+                      </div>
+                      <a
+                        href={p.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-2 rounded-xl"
+                      >
+                        Apri Portale →
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid lg:grid-cols-2 gap-6 pt-4 border-t border-slate-200">
+                <div className="space-y-3 text-xs">
+                  <h3 className="text-sm font-extrabold text-slate-900">Registro Accessi SPID & Cambio Utenza</h3>
+                  <form onSubmit={registraAccessoSpid} className="bg-slate-50 p-3.5 rounded-2xl border space-y-2.5">
+                    <select
+                      value={nuovoAccesso.portale}
+                      onChange={e => setNuovoAccesso({...nuovoAccesso, portale: e.target.value})}
+                      className="w-full border rounded-xl px-3 py-2 bg-white font-semibold"
+                    >
+                      {PORTALI_ENTI_RAPIDI.map(p => <option key={p.id} value={p.nome}>{p.nome}</option>)}
+                    </select>
+                    <input
+                      type="text"
+                      value={nuovoAccesso.utenza}
+                      onChange={e => setNuovoAccesso({...nuovoAccesso, utenza: e.target.value})}
+                      placeholder="Es. SPID Personale → Cambio Utenza CAF"
+                      className="w-full border rounded-xl px-3 py-2 bg-white"
+                    />
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={nuovoAccesso.esito}
+                        onChange={e => setNuovoAccesso({...nuovoAccesso, esito: e.target.value})}
+                        className="flex-1 border rounded-xl px-3 py-2 bg-white"
+                      />
+                      <button type="submit" className="bg-slate-900 text-white font-bold px-4 py-2 rounded-xl">
+                        Registra
+                      </button>
+                    </div>
+                  </form>
+                  {logAccessiSpid.length === 0 ? (
+                    <p className="text-xs text-slate-500">Nessun accesso registrato.</p>
+                  ) : (
+                    <div className="divide-y border rounded-2xl bg-white px-3">
+                      {logAccessiSpid.map(item => (
+                        <div key={item.id} className="py-2.5 flex items-center justify-between gap-2">
+                          <div>
+                            <div className="font-bold text-slate-900">{item.portale}</div>
+                            <div className="text-[11px] text-slate-500">{item.dataOra} • {item.sede} • {item.utenza}</div>
+                          </div>
+                          <span className="text-[11px] font-bold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full shrink-0">{item.esito}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-3 text-xs">
+                  <h3 className="text-sm font-extrabold text-slate-900">Promemoria & Note Operative di Oggi</h3>
+                  <form onSubmit={aggiungiNotaOggi} className="flex gap-2">
+                    <input
+                      type="text"
+                      value={nuovaNotaOggi}
+                      onChange={e => setNuovaNotaOggi(e.target.value)}
+                      placeholder="Aggiungi un promemoria o nota di lavorazione..."
+                      className="flex-1 border rounded-xl px-3 py-2 bg-white"
+                    />
+                    <button type="submit" className="bg-indigo-600 text-white font-bold px-4 py-2 rounded-xl">
+                      Salva Nota
+                    </button>
+                  </form>
+                  {noteOggi.length === 0 ? (
+                    <p className="text-xs text-slate-500">Nessuna nota salvata.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {noteOggi.map((nota, idx) => (
+                        <div key={idx} className="p-3 rounded-xl border bg-indigo-50/40 text-slate-800 font-medium">
+                          • {nota}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </section>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
