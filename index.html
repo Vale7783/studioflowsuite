@@ -48,6 +48,7 @@
 
     const DEFAULT_SUPABASE_URL = "https://mgmhzlmufllxriithtth.supabase.co";
     const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_jXQVt0X8Av8E6qe_9xBxfQ_Jw1qwm1O";
+    const MAX_EMBED_BYTES = 1500000; // ~1.5 MB per download diretto dal browser
 
     const ENTI_FAPI = [
       { id: "FAPI (Cod. A9)", label: "FAPI (Cod. A9)" },
@@ -186,6 +187,14 @@
       });
 
       const [pratiche, setPratiche] = useState(() => JSON.parse(localStorage.getItem("fapi_a9_v3_pratiche")) || PRATICHE_INIZIALI);
+      const [documentiArchivio, setDocumentiArchivio] = useState(() => {
+        try {
+          return JSON.parse(localStorage.getItem("fapi_a9_v5_documenti")) || [];
+        } catch (e) {
+          return [];
+        }
+      });
+      const [notaDocumento, setNotaDocumento] = useState("");
 
       const [listiniPerSede, setListiniPerSede] = useState(() => {
         try {
@@ -341,6 +350,86 @@
             updated_at: new Date().toISOString()
           });
         }
+      };
+
+      const salvaDocumentiLocali = (nextDocs) => {
+        setDocumentiArchivio(nextDocs);
+        try {
+          localStorage.setItem("fapi_a9_v5_documenti", JSON.stringify(nextDocs));
+        } catch (e) {
+          // Se lo spazio locale è pieno per file grandi, rimuove il contenuto base64 del più vecchio ma conserva il record
+          const leggeri = nextDocs.map((d, i) => (i > 0 ? { ...d, dataUrl: null } : d));
+          try {
+            localStorage.setItem("fapi_a9_v5_documenti", JSON.stringify(leggeri));
+          } catch (err) {}
+        }
+      };
+
+      const gestisciCaricamentoDocumento = (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+
+        files.forEach((file) => {
+          const idDoc = `DOC-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+          const baseRecord = {
+            id: idDoc,
+            nomeFile: file.name,
+            tipoMime: file.type || "formato vario",
+            dimensioneBytes: file.size || 0,
+            sede: sedeSelezionata,
+            ente: moduloForm.ente || enteSelezionato,
+            praticaId: selectedPraticaIdModulo || "—",
+            cliente: moduloForm.cliente.trim() || "Archivio Generale",
+            nota: notaDocumento.trim(),
+            caricatoIl: new Date().toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" }),
+            dataUrl: null
+          };
+
+          if (file.size > 0 && file.size <= MAX_EMBED_BYTES) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const recordConFile = { ...baseRecord, dataUrl: reader.result };
+              setDocumentiArchivio(prev => {
+                const updated = [recordConFile, ...prev];
+                salvaDocumentiLocali(updated);
+                return updated;
+              });
+              notify(`Documento "${file.name}" allegato e pronto per il download`);
+            };
+            reader.readAsDataURL(file);
+          } else {
+            setDocumentiArchivio(prev => {
+              const updated = [baseRecord, ...prev];
+              salvaDocumentiLocali(updated);
+              return updated;
+            });
+            notify(
+              file.size > MAX_EMBED_BYTES
+                ? `Documento "${file.name}" registrato in archivio (file grande: tenuto come riferimento locale PC)`
+                : `Documento "${file.name}" registrato in archivio`
+            );
+          }
+        });
+
+        setNotaDocumento("");
+        e.target.value = "";
+      };
+
+      const scaricaDocumento = (doc) => {
+        if (!doc.dataUrl) {
+          return notify("File grande: aprilo direttamente dalla cartella del tuo PC dove l'hai salvato.");
+        }
+        const link = document.createElement("a");
+        link.href = doc.dataUrl;
+        link.download = doc.nomeFile;
+        link.click();
+        notify(`Download avviato: ${doc.nomeFile}`);
+      };
+
+      const eliminaDocumento = (idDoc) => {
+        const updated = documentiArchivio.filter(d => d.id !== idDoc);
+        salvaDocumentiLocali(updated);
+        notify("Documento rimosso dall'elenco");
       };
 
       const aggiornaListinoSede = (sedeNome, nuovaLista) => {
@@ -643,7 +732,7 @@
 
       const tabs = [
         { id: "coda", icon: "📥", label: "Coda & Cassa", count: pratiche.length },
-        { id: "deleghe", icon: "✍️", label: "GDPR, Responsabilità & OTP", count: pratiche.filter(p => p.gdprOk && p.dichRespOk).length },
+        { id: "deleghe", icon: "✍️", label: "GDPR, Documenti & OTP", count: documentiArchivio.length },
         { id: "ced", icon: "🛡️", label: "CED, ITSM & GDPR", count: tickets.length },
         { id: "listini", icon: "💰", label: "Listini Sede", count: listiniSedeCorrente.length },
         { id: "nazionali", icon: "🏛️", label: "Pratiche Nazionali", count: null },
@@ -677,7 +766,7 @@
                       StudioFlow Suite Modulare ULTRA
                     </h1>
                     <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
-                      Listini per Sede • GDPR & OTP
+                      Listini per Sede • Documenti & OTP
                     </span>
                   </div>
                   <p className="text-xs font-semibold text-indigo-200 mt-1">
@@ -722,7 +811,7 @@
                   onClick={() => setActiveTab("deleghe")}
                   className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-md transition"
                 >
-                  ✍️ Modulo GDPR & OTP
+                  ✍️ GDPR, Documenti & OTP
                 </button>
                 <button
                   onClick={esportaBackupNazionale}
@@ -912,7 +1001,7 @@
                                   onClick={() => apriModuloPerPratica(p)}
                                   className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-2.5 py-1.5 rounded-lg"
                                 >
-                                  ✍️ GDPR & Resp. / OTP
+                                  ✍️ GDPR, Doc & OTP
                                 </button>
                               </div>
                               {residuo > 0 && (
@@ -1299,6 +1388,83 @@
                   >
                     ✓ Registra Firma GDPR + Responsabilità su Supabase
                   </button>
+                </div>
+
+                {/* Caricamento e Download Qualsiasi Documento */}
+                <div className="border-t border-slate-200 pt-4 space-y-3 text-xs">
+                  <div>
+                    <h3 className="text-sm font-extrabold text-slate-900">
+                      📎 Caricamento & Download Documenti (Qualsiasi Formato dal PC)
+                    </h3>
+                    <p className="text-slate-600 mt-0.5">
+                      Puoi allegare qualsiasi file salvato sul PC (PDF, scansioni JPG/PNG, Word, fogli di calcolo, ecc.). I file fino a 1,5 MB si possono anche riscaricare direttamente da qui; per file più grandi resta registrato il riferimento in archivio.
+                    </p>
+                  </div>
+
+                  <div className="grid md:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-2xl border items-center">
+                    <input
+                      type="text"
+                      placeholder="Nota documento (es. Copia CI, Modello, Ricevuta...)"
+                      value={notaDocumento}
+                      onChange={e => setNotaDocumento(e.target.value)}
+                      className="border rounded-xl px-3 py-2 bg-white md:col-span-2"
+                    />
+                    <label className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl cursor-pointer text-center">
+                      📂 Scegli File dal PC
+                      <input
+                        type="file"
+                        multiple
+                        accept="*/*"
+                        onChange={gestisciCaricamentoDocumento}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+
+                  {documentiArchivio.length === 0 ? (
+                    <p className="text-slate-500">Nessun documento caricato al momento.</p>
+                  ) : (
+                    <div className="divide-y border rounded-2xl bg-white px-3">
+                      {documentiArchivio.map(doc => (
+                        <div key={doc.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div>
+                            <div className="font-bold text-slate-900">
+                              {doc.nomeFile}{" "}
+                              <span className="text-[11px] font-normal text-slate-500">
+                                ({doc.dimensioneBytes ? `${Math.max(1, Math.round(doc.dimensioneBytes / 1024))} KB` : "file"})
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-slate-500">
+                              {doc.caricatoIl} • {doc.sede} • Cliente: <strong>{doc.cliente}</strong>
+                              {doc.nota ? ` • ${doc.nota}` : ""}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            {doc.dataUrl ? (
+                              <button
+                                type="button"
+                                onClick={() => scaricaDocumento(doc)}
+                                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg"
+                              >
+                                ⬇️ Scarica
+                              </button>
+                            ) : (
+                              <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                                Solo riferimento PC
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => eliminaDocumento(doc.id)}
+                              className="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-2.5 py-1.5 rounded-lg"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
